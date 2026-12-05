@@ -45,7 +45,7 @@ export function RouteMap({ route, onPress, style, focus, children }: PropsWithCh
       {route.length > 0 && <Marker coordinate={toLatLng(route[0])} title="Start" pinColor="green" />}
       {finish && <Marker coordinate={toLatLng(finish)} title="Finish" pinColor="red" />}
       {finish && (
-        <Polyline coordinates={route.map(toLatLng)} strokeColor={colors.primary} strokeWidth={4} />
+        <Polyline coordinates={route.map(toLatLng)} strokeColor={colors.gps} strokeWidth={4} />
       )}
       {children}
     </MapView>

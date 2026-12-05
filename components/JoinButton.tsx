@@ -86,8 +86,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: space.md,
     borderRadius: radius.card,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.socialSoft,
   },
-  cheerTitle: { color: colors.primaryEdge, fontSize: 18, fontWeight: '800' },
-  cheerText: { color: colors.primaryEdge, fontSize: 14 },
+  cheerTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },
+  cheerText: { color: colors.text, fontSize: 14 },
 });

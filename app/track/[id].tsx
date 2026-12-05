@@ -123,7 +123,8 @@ export default function Track() {
 
   return (
     <View style={[styles.screen, { paddingBottom: insets.bottom }]}>
-      <RouteMap key={mapKey} style={styles.map} route={route} focus={focus}>
+      <View style={styles.map}>
+      <RouteMap key={mapKey} style={styles.fill} route={route} focus={focus}>
         {people.map((p) => (
           <Marker
             key={p.user_id}
@@ -134,6 +135,11 @@ export default function Track() {
           />
         ))}
       </RouteMap>
+        <View style={styles.pill} pointerEvents="none">
+          <View style={styles.dot} />
+          <Text style={styles.pillText}>Live · {people.length} sharing</Text>
+        </View>
+      </View>
       <ScrollView style={styles.panel} contentContainerStyle={styles.content}>
         {mine && <Message text={`You: ${FLAG_TEXT[mine]}`} error />}
         {isHost && (
@@ -183,6 +189,22 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, justifyContent: 'center', padding: space.lg, gap: space.sm },
   map: { flex: 3 },
+  fill: { flex: 1 },
+  pill: {
+    position: 'absolute',
+    top: space.sm,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+    borderRadius: 999,
+    backgroundColor: colors.card,
+    elevation: 3,
+  },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
+  pillText: { fontSize: 14, fontWeight: '700', color: colors.text },
   panel: { flex: 2 },
   content: { padding: space.md, gap: space.sm },
   heading: { fontSize: 16, fontWeight: '800', color: colors.text },
@@ -191,6 +213,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 2,
     borderColor: colors.line,
+    backgroundColor: colors.card,
   },
   name: { fontSize: 16, fontWeight: '700', color: colors.text },
   muted: { fontSize: 13, color: colors.muted },

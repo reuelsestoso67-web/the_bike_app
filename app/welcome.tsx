@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     gap: space.sm,
     padding: space.lg,
     borderRadius: 999,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.accent,
   },
   words: { gap: space.sm },
   title: { fontSize: 36, fontWeight: '800', textAlign: 'center', color: colors.primary },

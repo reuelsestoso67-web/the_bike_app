@@ -123,6 +123,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 4,
     borderColor: colors.line,
     borderRadius: radius.card,
+    backgroundColor: colors.card,
   },
   reason: { fontSize: 13, fontWeight: '800', color: colors.danger, textTransform: 'uppercase' },
   body: { fontSize: 16, lineHeight: 24, color: colors.text },

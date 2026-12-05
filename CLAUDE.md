@@ -163,3 +163,6 @@
   added only in the SQL editor. They hide content or suspend accounts (reversible
   flags, no deletes) via public.mod_* functions. Suspended users can read, leave,
   block and report only. Friends and groups are not started.
+- 2026-12-05: Palette is Ron's "Move Together" board (constants/theme): deep forest
+  primary, lime for live/highlights, coral for people, GPS blue routes, warm cloud
+  background; chunky buttons kept. The board's name and logo are NOT adopted yet.

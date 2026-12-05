@@ -4,6 +4,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { APP_NAME } from '../constants/app';
+import { colors } from '../constants/theme';
 import { SessionProvider, useSession } from '../lib/session';
 
 function RootNavigator() {
@@ -18,7 +19,12 @@ function RootNavigator() {
   }
 
   return (
-    <Stack>
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: colors.background },
+        headerTintColor: colors.text,
+        contentStyle: { backgroundColor: colors.background },
+      }}>
       <Stack.Protected guard={!!session}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Back' }} />
         <Stack.Screen name="activity/new" options={{ title: 'New activity' }} />

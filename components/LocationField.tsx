@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderBottomWidth: 4,
     borderColor: colors.line,
-    backgroundColor: colors.background,
+    backgroundColor: colors.card,
   },
   // About four rows, so the menu stays above the keyboard; the rest scrolls.
   list: { maxHeight: 220 },

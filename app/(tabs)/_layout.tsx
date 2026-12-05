@@ -3,9 +3,13 @@ import { Tabs } from 'expo-router/js-tabs';
 import type { PropsWithChildren } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { ChatCircle, House, PlusCircle, UserCircle } from '../../components/icons';
-import { APP_NAME } from '../../constants/app';
+import { ChatCircle, House, Plus, UserCircle } from '../../components/icons';
 import { colors } from '../../constants/theme';
+
+function greeting() {
+  const hour = new Date().getHours();
+  return `Good ${hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}!`;
+}
 
 // Boxes the current tab so it reads without relying on color.
 function TabIcon({ focused, children }: PropsWithChildren<{ focused: boolean }>) {
@@ -20,12 +24,16 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
         tabBarHideOnKeyboard: true,
+        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.line },
+        headerStyle: { backgroundColor: colors.background },
+        headerTintColor: colors.text,
+        sceneStyle: { backgroundColor: colors.background },
       }}>
       <Tabs.Screen
         name="index"
         options={{
           title: 'Home',
-          headerTitle: APP_NAME,
+          headerTitle: greeting(),
           tabBarIcon: ({ color, focused }) => (
             <TabIcon focused={focused}>
               <House size={26} color={color as string} weight={focused ? 'fill' : 'regular'} />
@@ -37,10 +45,10 @@ export default function TabsLayout() {
         name="create"
         options={{
           title: 'Create',
-          tabBarIcon: ({ color }) => (
-            <TabIcon focused={false}>
-              <PlusCircle size={26} color={color as string} />
-            </TabIcon>
+          tabBarIcon: () => (
+            <View style={styles.create}>
+              <Plus size={24} color={colors.onPrimary} weight="bold" />
+            </View>
           ),
         }}
         listeners={{
@@ -78,6 +86,14 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
+  create: {
+    width: 44,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 16,
+    backgroundColor: colors.primary,
+  },
   icon: {
     width: 48,
     height: 32,

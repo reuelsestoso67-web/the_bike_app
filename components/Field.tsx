@@ -59,9 +59,9 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: colors.line,
     borderRadius: radius.control,
-    backgroundColor: '#f7f8fa',
+    backgroundColor: colors.card,
   },
-  focused: { borderColor: colors.primary, backgroundColor: colors.background },
+  focused: { borderColor: colors.primary },
   input: {
     flex: 1,
     minHeight: TOUCH,

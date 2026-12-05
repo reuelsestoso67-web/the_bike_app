@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { colors, space } from '../constants/theme';
 import { type Activity, formatWhen, joinedOf } from '../lib/activities';
 import { CalendarBlank, FlagCheckered, MapPin, UsersThree } from './icons';
+import { PeopleStack } from './PeopleStack';
 
 // When, where and how many: shared by the feed card and the detail screen.
 export function ActivityInfo({ activity: a }: { activity: Activity }) {
@@ -22,6 +23,9 @@ export function ActivityInfo({ activity: a }: { activity: Activity }) {
           <View key={label} style={styles.row} accessible accessibilityLabel={`${label}: ${text}`}>
             <Icon size={18} color={colors.muted} />
             <Text style={styles.text}>{text}</Text>
+            {label === 'Joined' && (
+              <PeopleStack names={joinedOf(a).map((p) => p.profile?.full_name || '')} />
+            )}
           </View>
         ))}
     </View>

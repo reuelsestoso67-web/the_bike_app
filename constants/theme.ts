@@ -1,19 +1,23 @@
-// Text colors meet 4.5:1 contrast on white.
+// Ron's "Move Together" palette. Text and button pairs meet 4.5:1.
 export const colors = {
-  background: '#ffffff',
-  text: '#111827',
-  muted: '#4b5563',
-  border: '#9ca3af',
+  background: '#f7f8f3', // warm cloud
+  card: '#ffffff',
+  surface: '#e6efe8', // soft sage
+  text: '#172521', // midnight pine
+  muted: '#4d5e57',
+  border: '#7f9088',
   // Card and control outlines; decorative, so contrast can be light.
-  line: '#e2e5ea',
-  // Dark enough for white text (4.5:1).
-  primary: '#287d00',
-  primaryEdge: '#1b5600',
-  primarySoft: '#e3f6d5',
+  line: '#dce5dd',
+  primary: '#164e43', // deep forest
+  primaryEdge: '#0b2f28',
   onPrimary: '#ffffff',
-  danger: '#b00020',
-  surface: '#eef0f3',
-  difficulty: { easy: '#d1f2d9', moderate: '#ffe9b3', hard: '#ffd5d5' },
+  primarySoft: '#eaf8c8', // selected states
+  accent: '#c8f169', // electric lime: live and highlights, with dark text only
+  social: '#ff765e', // warm coral: people, with dark text only
+  socialSoft: '#ffe4de',
+  gps: '#3c82f6', // routes on maps
+  danger: '#b4343b', // alert red, darkened so small text stays readable
+  difficulty: { easy: '#e4f4c8', moderate: '#fcebc9', hard: '#fadbdc' },
 };
 
 export const space = { sm: 8, md: 16, lg: 24 };

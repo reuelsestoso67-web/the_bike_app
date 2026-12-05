@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
   raised: { borderBottomWidth: 4 },
   sunk: { borderBottomWidth: 1, marginTop: 3 },
   primary: { backgroundColor: colors.primary, borderColor: colors.primaryEdge },
-  secondary: { backgroundColor: colors.background, borderWidth: 2, borderColor: colors.line },
+  secondary: { backgroundColor: colors.card, borderWidth: 2, borderColor: colors.primary },
   dimmed: { opacity: 0.6 },
   text: {
     color: colors.onPrimary,

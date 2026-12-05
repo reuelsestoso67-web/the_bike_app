@@ -14,6 +14,7 @@ import { colors } from '../../constants/theme';
 import {
   type Activity,
   DIFFICULTY_HINT,
+  DIFFICULTY_LABEL,
   formatWhen,
   getActivity,
   joinedOf,
@@ -23,6 +24,12 @@ import { parseRoute } from '../../lib/geo';
 import { liveWindow } from '../../lib/live';
 import { confirmBlock, type ReportTarget } from '../../lib/safety';
 import { useSession } from '../../lib/session';
+
+function duration(a: Activity) {
+  const minutes = Math.round((Date.parse(a.end_at) - Date.parse(a.start_at)) / 60_000);
+  const hours = Math.floor(minutes / 60);
+  return [hours && `${hours}h`, minutes % 60 && `${minutes % 60}m`].filter(Boolean).join(' ');
+}
 
 export default function ActivityDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -72,6 +79,22 @@ export default function ActivityDetail() {
             {activity.title}
           </Text>
           <Text style={styles.muted}>Hosted by {activity.host?.full_name || 'a member'}</Text>
+          <View style={styles.stats}>
+            {[
+              ['Distance', activity.distance_km ? `${activity.distance_km} km` : 'Open'],
+              ['Duration', duration(activity)],
+              ['Level', DIFFICULTY_LABEL[activity.difficulty]],
+            ].map(([label, value]) => (
+              <View
+                key={label}
+                style={styles.stat}
+                accessible
+                accessibilityLabel={`${label}: ${value}`}>
+                <Text style={styles.statValue}>{value}</Text>
+                <Text style={styles.muted}>{label}</Text>
+              </View>
+            ))}
+          </View>
           <ActivityInfo activity={activity} />
           <Text style={styles.muted}>Ends {formatWhen(activity.end_at)}</Text>
           {route.length > 0 ? (
@@ -162,5 +185,14 @@ const styles = StyleSheet.create({
   body: { fontSize: 16, lineHeight: 24, color: colors.text },
   muted: { fontSize: 14, color: colors.muted },
   people: { gap: 4 },
+  stats: { flexDirection: 'row', gap: 8 },
+  stat: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 10,
+    borderRadius: 14,
+    backgroundColor: colors.surface,
+  },
+  statValue: { fontSize: 17, fontWeight: '800', color: colors.text },
   map: { height: 260 },
 });

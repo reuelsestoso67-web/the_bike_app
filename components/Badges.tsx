@@ -21,7 +21,10 @@ export function Badges({ activity }: { activity: Activity }) {
         <Text style={styles.text}>{DIFFICULTY_LABEL[activity.difficulty]}</Text>
       </View>
       <View style={[styles.badge, live && styles.live]}>
-        <Text style={[styles.text, live && styles.liveText]}>{STATUS_LABEL[statusOf(activity)]}</Text>
+        <Text style={styles.text}>
+          {live ? '● ' : ''}
+          {STATUS_LABEL[statusOf(activity)]}
+        </Text>
       </View>
     </View>
   );
@@ -39,6 +42,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   text: { color: colors.text, fontSize: 13, fontWeight: '600' },
-  live: { backgroundColor: colors.primary },
-  liveText: { color: colors.onPrimary },
+  live: { backgroundColor: colors.accent },
 });
