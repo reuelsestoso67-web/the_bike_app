@@ -70,6 +70,7 @@
 - [ ] Stage 4: live GPS group tracking, off-route / falling-behind, organizer view
   (code done, app-open tracking only; migration + two-phone test pending)
 - [ ] Stage 5: friends, groups, block, report, moderation
+  (block, report done; moderation code and migration done, phone test pending; friends, groups next)
 - Later: reminders, share to Facebook, attendance + reliability, weekly repeat
 
 ## Live location and safety defaults (Ron approved)
@@ -158,3 +159,7 @@
   workout) or 1.5 km (ride) behind the front (lib/track.ts). Tune after field tests.
 - 2026-12-05: Signed-out users land on app/welcome, then login (mode=signup opens
   sign-up). Join is pinned with Screen's `footer` prop.
+- 2026-12-05: Moderation (stage 5, part 1): moderators are rows in private.moderators,
+  added only in the SQL editor. They hide content or suspend accounts (reversible
+  flags, no deletes) via public.mod_* functions. Suspended users can read, leave,
+  block and report only. Friends and groups are not started.

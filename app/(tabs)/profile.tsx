@@ -7,6 +7,7 @@ import { UserCircle } from '../../components/icons';
 import { Message } from '../../components/Message';
 import { Screen } from '../../components/Screen';
 import { colors } from '../../constants/theme';
+import { isModerator } from '../../lib/moderation';
 import { getProfile, type Profile } from '../../lib/profile';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
@@ -15,6 +16,7 @@ export default function ProfileScreen() {
   const userId = useSession().session?.user.id;
   const [profile, setProfile] = useState<Profile | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [moderator, setModerator] = useState(false);
 
   const load = useCallback(async () => {
     if (!userId) return;
@@ -30,6 +32,7 @@ export default function ProfileScreen() {
   useFocusEffect(
     useCallback(() => {
       load();
+      isModerator().then(setModerator);
     }, [load]),
   );
 
@@ -61,6 +64,13 @@ export default function ProfileScreen() {
           </Text>
           {!!profile.bio && <Text style={styles.bio}>{profile.bio}</Text>}
           <Button title="My activity" onPress={openActivity} />
+          {moderator && (
+            <Button
+              variant="secondary"
+              title="Review reports"
+              onPress={() => router.push('/moderation')}
+            />
+          )}
           <Button variant="link" title="Edit profile" onPress={() => router.push('/edit-profile')} />
           <Button variant="link" title="Blocked people" onPress={() => router.push('/blocked')} />
           <Button
