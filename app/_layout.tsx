@@ -27,10 +27,10 @@ function RootNavigator() {
       }}>
       <Stack.Protected guard={!!session}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Back' }} />
-        <Stack.Screen name="activity/new" options={{ title: 'New activity' }} />
-        <Stack.Screen name="activity/[id]" options={{ title: 'Activity' }} />
+        <Stack.Screen name="activity/new" options={{ title: 'Create activity' }} />
+        <Stack.Screen name="activity/[id]" options={{ headerShown: false, title: 'Activity' }} />
         <Stack.Screen name="chat/[id]" options={{ title: 'Group chat' }} />
-        <Stack.Screen name="track/[id]" options={{ title: 'Live map' }} />
+        <Stack.Screen name="track/[id]" options={{ headerShown: false, title: 'Live map' }} />
         <Stack.Screen name="moderation" options={{ title: 'Reports' }} />
         <Stack.Screen name="blocked" options={{ title: 'Blocked people' }} />
         <Stack.Screen name="my-activity" options={{ title: 'My activity' }} />

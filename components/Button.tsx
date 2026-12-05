@@ -7,11 +7,12 @@ type Props = {
   onPress: () => void;
   loading?: boolean;
   disabled?: boolean;
-  variant?: 'primary' | 'secondary' | 'link';
+  // accent and ghost are for dark backgrounds.
+  variant?: 'primary' | 'secondary' | 'link' | 'accent' | 'ghost';
 };
 
 export function Button({ title, onPress, loading, disabled, variant = 'primary' }: Props) {
-  const link = variant === 'link';
+  const link = variant === 'link' || variant === 'ghost';
   const primary = variant === 'primary';
   const inactive = disabled || loading;
 
@@ -27,6 +28,7 @@ export function Button({ title, onPress, loading, disabled, variant = 'primary' 
         !link && styles.raised,
         primary && styles.primary,
         variant === 'secondary' && styles.secondary,
+        variant === 'accent' && styles.accent,
         // The solid bottom edge collapses so the button sinks under the finger.
         pressed && (link ? styles.dimmed : styles.sunk),
         inactive && styles.dimmed,
@@ -34,7 +36,13 @@ export function Button({ title, onPress, loading, disabled, variant = 'primary' 
       {loading ? (
         <ActivityIndicator color={primary ? colors.onPrimary : colors.primary} />
       ) : (
-        <Text style={[styles.text, !primary && styles.altText]}>{title}</Text>
+        <Text
+          style={[
+            styles.text,
+            !primary && styles.altText,
+            variant === 'accent' && styles.accentText,
+            variant === 'ghost' && styles.ghostText,
+          ]}>{title}</Text>
       )}
     </Pressable>
   );
@@ -63,4 +71,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   altText: { color: colors.primary },
+  accent: { backgroundColor: colors.accent, borderColor: '#9fca45' },
+  accentText: { color: colors.text },
+  ghostText: { color: colors.onPrimary },
 });

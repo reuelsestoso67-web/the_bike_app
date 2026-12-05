@@ -10,6 +10,7 @@ import { LocationField } from '../../components/LocationField';
 import { Message } from '../../components/Message';
 import { RoutePicker } from '../../components/RoutePicker';
 import { Screen } from '../../components/Screen';
+import { TypeTiles } from '../../components/TypeTiles';
 import { colors } from '../../constants/theme';
 import {
   type ActivityType,
@@ -100,16 +101,7 @@ export default function NewActivity() {
 
   return (
     <Screen top>
-      <Chips
-        label="Type"
-        value={type}
-        onChange={setType}
-        options={[
-          { value: 'run', label: 'Run' },
-          { value: 'ride', label: 'Ride' },
-          { value: 'workout', label: 'Workout' },
-        ]}
-      />
+      <TypeTiles value={type} onChange={setType} />
       <Chips
         label="Intensity"
         value={difficulty}

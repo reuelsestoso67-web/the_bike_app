@@ -28,6 +28,16 @@ export function onRoute(route: Point[], p: Point): { offM: number; alongM: numbe
   return best;
 }
 
+// Where each person is along the sketched route, furthest first.
+export function progressOf(route: Point[], positions: { user_id: string; point: Point }[]) {
+  const total = route.slice(1).reduce((sum, p, i) => sum + distanceKm(route[i], p) * 1000, 0);
+  const people = positions
+    .map((p) => ({ user_id: p.user_id, ...onRoute(route, p.point) }))
+    .filter((p) => p.offM <= OFF_ROUTE_M)
+    .sort((a, b) => b.alongM - a.alongM);
+  return { total, people };
+}
+
 export type Flag = 'off_route' | 'behind' | null;
 type Position = { user_id: string; point: Point; accuracy: number | null; ageSec: number };
 

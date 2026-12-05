@@ -12,9 +12,10 @@ type Props = {
   userId: string;
   onChanged: () => Promise<void> | void;
   allowLeave?: boolean;
+  joinLabel?: string;
 };
 
-export function JoinButton({ activity: a, userId, onChanged, allowLeave }: Props) {
+export function JoinButton({ activity: a, userId, onChanged, allowLeave, joinLabel = 'Join' }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Celebrate only a join that just succeeded here.
@@ -49,7 +50,7 @@ export function JoinButton({ activity: a, userId, onChanged, allowLeave }: Props
       <Message text={error} error />
       {!joined ? (
         <Button
-          title={full ? 'Full' : status === 'ongoing' ? 'Join now' : 'Join'}
+          title={full ? 'Full' : status === 'ongoing' ? 'Join now' : joinLabel}
           disabled={full}
           loading={busy}
           onPress={() => run(() => joinActivity(a, userId), true)}

@@ -8,6 +8,27 @@ export type ChatMessage = {
   author: { full_name: string } | null;
 };
 
+export type Preview = { body: string; created_at: string; author: { full_name: string } | null };
+
+// The newest message of each chat, from the latest 200 across all of them.
+export async function latestMessages(workoutIds: string[]): Promise<Record<string, Preview>> {
+  if (!workoutIds.length) return {};
+  const { data, error } = await supabase
+    .from('workout_messages')
+    .select(
+      'workout_id, body, created_at, author:profiles!workout_messages_user_id_fkey(full_name)',
+    )
+    .in('workout_id', workoutIds)
+    .order('created_at', { ascending: false })
+    .limit(200);
+  if (error) throw error;
+  const latest: Record<string, Preview> = {};
+  for (const m of data as unknown as (Preview & { workout_id: string })[]) {
+    latest[m.workout_id] ??= m;
+  }
+  return latest;
+}
+
 // Newest first, for an inverted list.
 export async function listMessages(workoutId: string): Promise<ChatMessage[]> {
   const { data, error } = await supabase

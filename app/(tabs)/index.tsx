@@ -1,27 +1,35 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
   Linking,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ActivityCard } from '../../components/ActivityCard';
 import { Button } from '../../components/Button';
 import { Chips } from '../../components/Chips';
-import { Funnel, NavigationArrow } from '../../components/icons';
+import { Funnel, MagnifyingGlass, MapPin } from '../../components/icons';
 import { Message } from '../../components/Message';
-import { Segmented } from '../../components/Segmented';
 import { colors, space, TOUCH } from '../../constants/theme';
 import { type Activity, type Filters, listActivities, statusOf } from '../../lib/activities';
+import { getProfile } from '../../lib/profile';
 import { currentPosition, distanceKm, LocationDenied, type Point } from '../../lib/geo';
 import { useSession } from '../../lib/session';
 
+function greeting() {
+  const hour = new Date().getHours();
+  return `Good ${hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}!`;
+}
+
 export default function Feed() {
+  const insets = useSafeAreaInsets();
   const userId = useSession().session?.user.id;
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState<Filters>({ type: null, difficulty: null, status: null });
@@ -29,6 +37,7 @@ export default function Feed() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const request = useRef(0);
+  const [firstName, setFirstName] = useState('');
   const [here, setHere] = useState<Point | null>(null);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<Error | null>(null);
@@ -75,7 +84,13 @@ export default function Feed() {
   useFocusEffect(
     useCallback(() => {
       load();
-    }, [load]),
+      // Only for the greeting, so a failure just leaves the name off.
+      if (userId) {
+        getProfile(userId)
+          .then((p) => setFirstName(p.full_name.trim().split(' ')[0]))
+          .catch(() => {});
+      }
+    }, [load, userId]),
   );
 
   async function refresh() {
@@ -90,46 +105,68 @@ export default function Feed() {
     setFilters({ ...filters, ...next });
   }
 
-  // Type and level hide behind one button; show how many are active.
-  const active = [filters.type, filters.difficulty].filter(Boolean).length;
+  // Time and level hide behind one button; show how many are active.
+  const active = [filters.status, filters.difficulty].filter(Boolean).length;
 
   return (
     <View style={styles.screen}>
       {/* Outside the list, so it stays put while activities scroll. */}
-      <View style={styles.sticky}>
+      <View style={[styles.sticky, { paddingTop: insets.top + space.sm }]}>
       <View style={styles.filters}>
+        <View style={styles.city}>
+          <MapPin size={16} color={colors.primary} weight="fill" />
+          <Text style={styles.cityText}>Bacolod City</Text>
+        </View>
+        <Text style={styles.hello} accessibilityRole="header" numberOfLines={1}>
+          {firstName ? `${greeting().slice(0, -1)}, ${firstName}!` : greeting()} 👋
+        </Text>
+        <Pressable
+          style={styles.search}
+          onPress={() => router.push('/explore')}
+          accessibilityRole="button"
+          accessibilityLabel="Search activities and people">
+          <MagnifyingGlass size={18} color={colors.muted} />
+          <Text style={styles.near}>Search activities or people…</Text>
+        </Pressable>
         <View style={styles.bar}>
-          <Segmented
-            value={filters.status}
-            onChange={(status) => change({ status })}
-            options={[
-              { value: null, label: 'All' },
-              { value: 'ongoing', label: 'Ongoing' },
-              { value: 'upcoming', label: 'Upcoming' },
-            ]}
-          />
-          <Pressable
-            style={styles.filterButton}
-            onPress={toggleNearby}
-            disabled={locating}
-            accessibilityRole="button"
-            accessibilityLabel="Sort by nearest"
-            accessibilityState={{ selected: !!here, busy: locating }}>
-            {locating ? (
-              <ActivityIndicator color={colors.primary} />
-            ) : (
-              <NavigationArrow
-                size={22}
-                color={here ? colors.primary : colors.text}
-                weight={here ? 'fill' : 'regular'}
-              />
-            )}
-          </Pressable>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.pills}>
+            {[
+              { label: 'Nearby', on: !!here, press: toggleNearby },
+              ...(
+                [
+                  ['run', 'Running'],
+                  ['ride', 'Cycling'],
+                  ['workout', 'Workouts'],
+                ] as const
+              ).map(([type, label]) => ({
+                label,
+                on: filters.type === type,
+                press: () => change({ type: filters.type === type ? null : type }),
+              })),
+            ].map(({ label, on, press }) => (
+              <Pressable
+                key={label}
+                style={[styles.pill, on && styles.pillOn]}
+                onPress={press}
+                disabled={label === 'Nearby' && locating}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}>
+                {label === 'Nearby' && locating ? (
+                  <ActivityIndicator color={colors.primary} />
+                ) : (
+                  <Text style={[styles.pillText, on && styles.pillTextOn]}>{label}</Text>
+                )}
+              </Pressable>
+            ))}
+          </ScrollView>
           <Pressable
             style={styles.filterButton}
             onPress={() => setShowFilters(!showFilters)}
             accessibilityRole="button"
-            accessibilityLabel={`Filters, ${active} active`}
+            accessibilityLabel={`More filters, ${active} active`}
             accessibilityState={{ expanded: showFilters }}>
             <Funnel
               size={22}
@@ -151,14 +188,13 @@ export default function Feed() {
         {showFilters && (
           <>
             <Chips
-              label="Type"
-              value={filters.type}
-              onChange={(type) => change({ type })}
+              label="When"
+              value={filters.status}
+              onChange={(status) => change({ status })}
               options={[
-                { value: null, label: 'Any' },
-                { value: 'run', label: 'Run' },
-                { value: 'ride', label: 'Ride' },
-                { value: 'workout', label: 'Workout' },
+                { value: null, label: 'All' },
+                { value: 'ongoing', label: 'Ongoing' },
+                { value: 'upcoming', label: 'Upcoming' },
               ]}
             />
             <Chips
@@ -213,10 +249,35 @@ const styles = StyleSheet.create({
   list: { padding: space.md, gap: space.md, width: '100%', maxWidth: 560, alignSelf: 'center' },
   sticky: {
     paddingHorizontal: space.md,
-    paddingVertical: space.sm,
+    paddingBottom: space.sm,
     borderBottomWidth: 1,
-    borderBottomColor: colors.surface,
+    borderBottomColor: colors.line,
   },
+  city: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  cityText: { fontSize: 13, fontWeight: '700', color: colors.text },
+  search: {
+    minHeight: TOUCH,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    paddingHorizontal: space.md,
+    borderRadius: 14,
+    backgroundColor: colors.surface,
+  },
+  hello: { fontSize: 24, fontWeight: '800', color: colors.text },
+  pills: { gap: space.sm },
+  pill: {
+    minHeight: TOUCH,
+    minWidth: 84,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: space.md,
+    borderRadius: 14,
+    backgroundColor: colors.surface,
+  },
+  pillOn: { backgroundColor: colors.primary },
+  pillText: { fontSize: 14, fontWeight: '600', color: colors.text },
+  pillTextOn: { color: colors.onPrimary },
   filters: { gap: space.sm, width: '100%', maxWidth: 528, alignSelf: 'center' },
   bar: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   filterButton: {

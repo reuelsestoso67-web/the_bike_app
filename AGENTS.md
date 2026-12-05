@@ -166,3 +166,18 @@
 - 2026-12-05: Palette is Ron's "Move Together" board (constants/theme): deep forest
   primary, lime for live/highlights, coral for people, GPS blue routes, warm cloud
   background; chunky buttons kept. The board's name and logo are NOT adopted yet.
+- 2026-12-05: Activity detail follows Ron's mockup (drawn banner with back button,
+  icon stats, avatars, inline "Join activity", start/finish). This replaces the
+  pinned Join footer; no stack header on this screen.
+- 2026-12-05: Home, footer (Home, Explore, +, Chats, Profile) and live map follow
+  Ron's mockups. Home chips: Nearby, Running, Cycling, Workouts; funnel holds time
+  and level. Cards draw the route shape (components/RoutePreview), not a live map.
+- 2026-12-05: Explore searches activities (words, places, type, level, organizer,
+  past included) and people (name, bio). Chats are not searched.
+- 2026-12-05: Applied Ron's second mockup board where real data exists: dark welcome,
+  home city/name/search, activity chat row, live group progress, chat previews,
+  create type tiles, profile counts, Grab-style live map (zooms to you, free pan,
+  recenter). Own position shows without sharing and stays on the phone.
+- Not built from that board (needs real features first): photos, groups,
+  communities, friends, notifications, unread counts, streaks, achievements,
+  elevation, visibility, invites, "Move Together" name and logo.

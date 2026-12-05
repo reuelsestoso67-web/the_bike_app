@@ -150,3 +150,43 @@ export async function listMyActivities(
   if (error) throw error;
   return data as unknown as Activity[];
 }
+
+export type Person = { id: string; full_name: string; bio: string };
+
+// Quoted and escaped, so what someone types is matched literally.
+export function likePattern(text: string): string {
+  const literal = text.replace(/\*/g, '').replace(/[\\%_]/g, '\\$&');
+  return `"%${literal.replace(/[\\"]/g, '\\$&')}%"`;
+}
+
+const TYPES = ['run', 'ride', 'workout'];
+const LEVELS = ['easy', 'moderate', 'hard'];
+
+// Matches activities (words, places, type, level, organizer) and people.
+// Row-level security already leaves out blocked and removed content.
+export async function search(text: string): Promise<{ people: Person[]; activities: Activity[] }> {
+  const like = likePattern(text);
+  const found = await supabase
+    .from('profiles')
+    .select('id, full_name, bio')
+    .or(`full_name.ilike.${like},bio.ilike.${like}`)
+    .limit(20);
+  if (found.error) throw found.error;
+  const people = found.data as Person[];
+
+  const word = text.toLowerCase();
+  const any = ['title', 'description', 'meetup_name', 'finish_name'].map(
+    (column) => `${column}.ilike.${like}`,
+  );
+  if (TYPES.includes(word)) any.push(`type.eq.${word}`);
+  if (LEVELS.includes(word)) any.push(`difficulty.eq.${word}`);
+  if (people.length) any.push(`host_id.in.(${people.map((p) => p.id).join(',')})`);
+  const { data, error } = await supabase
+    .from('workouts')
+    .select(SELECT)
+    .or(any.join(','))
+    .order('start_at', { ascending: false })
+    .limit(50);
+  if (error) throw error;
+  return { people, activities: data as unknown as Activity[] };
+}
