@@ -17,6 +17,7 @@ import {
   formatWhen,
   getActivity,
   joinedOf,
+  statusOf,
 } from '../../lib/activities';
 import { parseRoute } from '../../lib/geo';
 import { liveWindow } from '../../lib/live';
@@ -50,7 +51,14 @@ export default function ActivityDetail() {
   const inChat = !!activity && (isHost || joinedOf(activity).some((p) => p.user_id === userId));
 
   return (
-    <Screen top>
+    <Screen
+      top
+      // Pinned, so joining never needs a scroll. Hosts and ended activities have no action.
+      footer={
+        activity && userId && !isHost && statusOf(activity) !== 'completed' ? (
+          <JoinButton activity={activity} userId={userId} onChanged={load} allowLeave />
+        ) : undefined
+      }>
       {error && (
         <>
           <Message text={error} error />
@@ -92,7 +100,7 @@ export default function ActivityDetail() {
           </Text>
           {activity.no_drop && <Text style={styles.body}>No-drop ride: nobody is left behind.</Text>}
           {!!activity.description && <Text style={styles.body}>{activity.description}</Text>}
-          {userId && <JoinButton activity={activity} userId={userId} onChanged={load} allowLeave />}
+          {isHost && <Message text="You are hosting this" />}
           {inChat && liveWindow(activity) === 'open' && (
             <Button
               title="Live map"

@@ -31,6 +31,7 @@ function RootNavigator() {
         <Stack.Screen name="change-password" options={{ title: 'Change password' }} />
       </Stack.Protected>
       <Stack.Protected guard={!session}>
+        <Stack.Screen name="welcome" options={{ headerShown: false, title: 'Back' }} />
         <Stack.Screen name="login" options={{ title: APP_NAME }} />
       </Stack.Protected>
       {/* Unguarded: the reset link signs the user in while this screen is open. */}

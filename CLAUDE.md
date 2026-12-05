@@ -156,3 +156,5 @@
   live_locations holds latest position, hidden after 15 min; polled every 10 s.
 - 2026-12-05: Off-route = 300 m from the sketched line; behind = 500 m (run,
   workout) or 1.5 km (ride) behind the front (lib/track.ts). Tune after field tests.
+- 2026-12-05: Signed-out users land on app/welcome, then login (mode=signup opens
+  sign-up). Join is pinned with Screen's `footer` prop.
