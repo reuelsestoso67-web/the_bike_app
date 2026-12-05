@@ -22,12 +22,14 @@ const ABOVE = 96;
 // keyboard begins, and the focused field is scrolled into what remains.
 // `top` starts content at the top instead of centering it.
 // `footer` stays pinned at the bottom while the content scrolls.
-type Props = PropsWithChildren<{ top?: boolean; footer?: ReactNode }>;
+// `hero` is drawn full width above the content and scrolls with it.
+type Props = PropsWithChildren<{ top?: boolean; footer?: ReactNode; hero?: ReactNode }>;
 
-export function Screen({ children, top, footer }: Props) {
+export function Screen({ children, top, footer, hero }: Props) {
   const insets = useSafeAreaInsets();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const column = useRef<ComponentRef<typeof View>>(null);
+  const side = { paddingLeft: space.lg + insets.left, paddingRight: space.lg + insets.right };
 
   const reveal = useCallback(() => {
     // Wait a moment for the keyboard and layout to settle.
@@ -49,16 +51,15 @@ export function Screen({ children, top, footer }: Props) {
           onLayout={reveal}
           contentContainerStyle={[
             styles.content,
-            top && styles.top,
-            {
-              paddingBottom: space.md + (footer ? 0 : insets.bottom),
-              paddingLeft: space.lg + insets.left,
-              paddingRight: space.lg + insets.right,
-            },
+            (top || !!hero) && styles.top,
+            { paddingBottom: space.md + (footer ? 0 : insets.bottom) },
+            hero ? styles.flush : side,
           ]}
           keyboardShouldPersistTaps="handled">
-          <View ref={column} style={styles.column} collapsable={false}>
-            {children}
+          {/* Measured from here, so a hero counts when scrolling to a field. */}
+          <View ref={column} collapsable={false}>
+            {hero}
+            <View style={[styles.column, hero ? side : null]}>{children}</View>
           </View>
         </ScrollView>
         {footer && (
@@ -82,6 +83,7 @@ export function Screen({ children, top, footer }: Props) {
 const styles = StyleSheet.create({
   content: { flexGrow: 1, justifyContent: 'center', paddingTop: space.md },
   top: { justifyContent: 'flex-start' },
+  flush: { paddingTop: 0 },
   column: { width: '100%', maxWidth: 480, alignSelf: 'center', gap: 12 },
   footer: { paddingTop: 12, borderTopWidth: 2, borderColor: colors.line },
 });

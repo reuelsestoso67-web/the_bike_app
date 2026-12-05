@@ -197,3 +197,6 @@
   (components/Ollie); used on welcome, login, empty lists and the join cheer.
   components/Logo is a drawn stand-in mark: replace with the real logo file, and
   make the app icon and splash from it, before a store build.
+- 2026-12-05: Login and sign-up follow the board: drawn landscape (components/Scenery,
+  SVG, no image download) with Ollie, own back button, form below, "or" divider and
+  an outlined button to switch modes. Screen has a `hero` prop for full-width art.

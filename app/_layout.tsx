@@ -10,7 +10,6 @@ import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
-import { APP_NAME } from '../constants/app';
 import { colors, fonts } from '../constants/theme';
 import { SessionProvider, useSession } from '../lib/session';
 
@@ -57,7 +56,7 @@ function RootNavigator() {
       </Stack.Protected>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="welcome" options={{ headerShown: false, title: 'Back' }} />
-        <Stack.Screen name="login" options={{ title: APP_NAME }} />
+        <Stack.Screen name="login" options={{ headerShown: false, title: 'Log in' }} />
       </Stack.Protected>
       {/* Unguarded: the reset link signs the user in while this screen is open. */}
       <Stack.Screen name="reset-password" options={{ title: 'New password' }} />
