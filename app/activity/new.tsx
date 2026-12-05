@@ -141,8 +141,8 @@ export default function NewActivity() {
         multiline
       />
       <Text style={styles.when}>Starts {formatWhen(start.toISOString())}</Text>
-      <Button variant="link" title="Change date" onPress={() => pick('date')} />
-      <Button variant="link" title="Change time" onPress={() => pick('time')} />
+      <Button variant="secondary" title="Change date" onPress={() => pick('date')} />
+      <Button variant="secondary" title="Change time" onPress={() => pick('time')} />
       <Chips
         label="Duration"
         value={hours}

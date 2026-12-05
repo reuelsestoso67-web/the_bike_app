@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Keyboard, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, space, TOUCH } from '../constants/theme';
 import type { Point } from '../lib/geo';
-import { type Place, searchPlaces } from '../lib/places';
+import { type Place, POPULAR_PLACES, searchPlaces } from '../lib/places';
 import { Button } from './Button';
 import { Field } from './Field';
 import { MapPin } from './icons';
@@ -25,6 +25,7 @@ export function LocationField({ label, name, point, onChange }: Props) {
   const [note, setNote] = useState<string | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
   const [draft, setDraft] = useState<Point | null>(null);
+  const [focused, setFocused] = useState(false);
   // A hand-placed pin stays when renamed; a searched one does not.
   const pinned = useRef(false);
 
@@ -49,6 +50,11 @@ export function LocationField({ label, name, point, onChange }: Props) {
       abort.abort();
     };
   }, [query]);
+
+  // Also shown again after picking one, with that row highlighted.
+  const popular =
+    focused && (!name.trim() || POPULAR_PLACES.some((p) => p.name === name));
+  const options = popular ? POPULAR_PLACES : results;
 
   function type(text: string) {
     setQuery(text);
@@ -75,7 +81,14 @@ export function LocationField({ label, name, point, onChange }: Props) {
     <View style={styles.container}>
       <View style={styles.row}>
         <View style={styles.field}>
-          <Field label={label} value={name} onChangeText={type} maxLength={120} />
+          <Field
+            label={label}
+            value={name}
+            onChangeText={type}
+            maxLength={120}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+          />
         </View>
         <Pressable
           style={[styles.pin, point && styles.pinSet]}
@@ -95,17 +108,28 @@ export function LocationField({ label, name, point, onChange }: Props) {
       </View>
       {point && <Text style={styles.note}>Marked on the map</Text>}
       {note && <Text style={styles.note}>{note}</Text>}
-      {results.map((r) => (
-        <Pressable
-          key={`${r.point[0]},${r.point[1]}`}
-          style={styles.result}
-          onPress={() => choose(r)}
-          accessibilityRole="button">
-          <Text style={styles.resultName}>{r.name}</Text>
-          {!!r.detail && <Text style={styles.note}>{r.detail}</Text>}
-        </Pressable>
-      ))}
-      {results.length > 0 && <Text style={styles.note}>© OpenStreetMap contributors</Text>}
+      {options.length > 0 && (
+        <View style={styles.menu}>
+          {popular && <Text style={styles.heading}>Popular spots, or type to search</Text>}
+          <ScrollView style={styles.list} nestedScrollEnabled keyboardShouldPersistTaps="handled">
+            {options.map((r) => (
+              <Pressable
+                key={`${r.point[0]},${r.point[1]}`}
+                style={({ pressed }) => [
+                  styles.option,
+                  (pressed || r.name === name) && styles.optionActive,
+                ]}
+                onPress={() => choose(r)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: r.name === name }}>
+                <Text style={styles.optionName}>{r.name}</Text>
+                {!!r.detail && <Text style={styles.note}>{r.detail}</Text>}
+              </Pressable>
+            ))}
+          </ScrollView>
+          <Text style={styles.credit}>© OpenStreetMap contributors</Text>
+        </View>
+      )}
 
       <Modal visible={mapOpen} animationType="slide" onRequestClose={() => setMapOpen(false)}>
         <View style={[styles.modal, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
@@ -130,23 +154,37 @@ const styles = StyleSheet.create({
   pin: {
     width: TOUCH + 2,
     height: TOUCH + 2,
-    borderRadius: 8,
-    borderWidth: 1,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderBottomWidth: 4,
     borderColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   pinSet: { backgroundColor: colors.primary },
   note: { color: colors.muted, fontSize: 13 },
-  result: {
+  menu: {
+    marginTop: 4,
+    padding: 6,
+    borderRadius: 16,
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    borderColor: colors.line,
+    backgroundColor: colors.background,
+  },
+  // About four rows, so the menu stays above the keyboard; the rest scrolls.
+  list: { maxHeight: 220 },
+  heading: { color: colors.muted, fontSize: 13, paddingHorizontal: 12, paddingVertical: 6 },
+  option: {
     minHeight: TOUCH,
     justifyContent: 'center',
-    paddingHorizontal: space.md,
-    paddingVertical: 6,
-    borderRadius: 8,
-    backgroundColor: colors.surface,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
   },
-  resultName: { color: colors.text, fontSize: 15, fontWeight: '600' },
+  optionActive: { backgroundColor: colors.primarySoft },
+  optionName: { color: colors.text, fontSize: 16, fontWeight: '600' },
+  credit: { color: colors.muted, fontSize: 11, paddingHorizontal: 12, paddingTop: 4 },
   modal: { flex: 1, backgroundColor: colors.background },
   help: { padding: space.md, color: colors.text, fontSize: 15 },
   map: { flex: 1 },

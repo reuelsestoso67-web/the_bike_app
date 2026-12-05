@@ -1,7 +1,7 @@
 import { type ComponentRef, type Ref, useContext, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-native';
 
-import { colors, space, TOUCH } from '../constants/theme';
+import { colors, radius, space, TOUCH } from '../constants/theme';
 import { RevealFocusedContext } from './Screen';
 
 type Props = TextInputProps & { label: string; password?: boolean; ref?: Ref<InputRef> };
@@ -12,11 +12,12 @@ export type InputRef = ComponentRef<typeof TextInput>;
 export function Field({ label, password, ...props }: Props) {
   const [visible, setVisible] = useState(false);
   const reveal = useContext(RevealFocusedContext);
+  const [focused, setFocused] = useState(false);
 
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
-      <View style={styles.box}>
+      <View style={[styles.box, focused && styles.focused]}>
         <TextInput
           style={styles.input}
           accessibilityLabel={label}
@@ -27,7 +28,12 @@ export function Field({ label, password, ...props }: Props) {
           {...props}
           onFocus={(e) => {
             reveal();
+            setFocused(true);
             props.onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            props.onBlur?.(e);
           }}
         />
         {password && (
@@ -50,10 +56,12 @@ const styles = StyleSheet.create({
   box: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: colors.line,
+    borderRadius: radius.control,
+    backgroundColor: '#f7f8fa',
   },
+  focused: { borderColor: colors.primary, backgroundColor: colors.background },
   input: {
     flex: 1,
     minHeight: TOUCH,

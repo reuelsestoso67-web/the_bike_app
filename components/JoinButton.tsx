@@ -1,5 +1,8 @@
 import { useState } from 'react';
+import { StyleSheet, Text } from 'react-native';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 
+import { colors, radius, space } from '../constants/theme';
 import { type Activity, joinActivity, joinedOf, leaveActivity, statusOf } from '../lib/activities';
 import { Button } from './Button';
 import { Message } from './Message';
@@ -14,15 +17,18 @@ type Props = {
 export function JoinButton({ activity: a, userId, onChanged, allowLeave }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Celebrate only a join that just succeeded here.
+  const [celebrate, setCelebrate] = useState(false);
   const status = statusOf(a);
   const mine = a.workout_participants.find((p) => p.user_id === userId);
   const joined = !!mine && mine.status !== 'cancelled';
 
-  async function run(action: () => Promise<void>) {
+  async function run(action: () => Promise<void>, joining = false) {
     setBusy(true);
     setError(null);
     try {
       await action();
+      setCelebrate(joining);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong.');
     }
@@ -46,11 +52,21 @@ export function JoinButton({ activity: a, userId, onChanged, allowLeave }: Props
           title={full ? 'Full' : status === 'ongoing' ? 'Join now' : 'Join'}
           disabled={full}
           loading={busy}
-          onPress={() => run(() => joinActivity(a, userId))}
+          onPress={() => run(() => joinActivity(a, userId), true)}
         />
       ) : (
         <>
-          <Message text="You're in" />
+          {celebrate ? (
+            <Animated.View
+              style={styles.cheer}
+              entering={ZoomIn.springify().damping(12)}
+              accessibilityLiveRegion="polite">
+              <Text style={styles.cheerTitle}>Awesome! You&apos;re in</Text>
+              <Text style={styles.cheerText}>See you at the start.</Text>
+            </Animated.View>
+          ) : (
+            <Message text="You're in" />
+          )}
           {allowLeave && canLeave && (
             <Button
               variant="link"
@@ -64,3 +80,14 @@ export function JoinButton({ activity: a, userId, onChanged, allowLeave }: Props
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  cheer: {
+    alignItems: 'center',
+    padding: space.md,
+    borderRadius: radius.card,
+    backgroundColor: colors.primarySoft,
+  },
+  cheerTitle: { color: colors.primaryEdge, fontSize: 18, fontWeight: '800' },
+  cheerText: { color: colors.primaryEdge, fontSize: 14 },
+});

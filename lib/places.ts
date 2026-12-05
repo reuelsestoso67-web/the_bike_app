@@ -26,3 +26,13 @@ export async function searchPlaces(query: string, signal: AbortSignal): Promise<
       point: [geometry.coordinates[1], geometry.coordinates[0]] as Point,
     }));
 }
+
+// Shown before anything is typed. Coordinates from OpenStreetMap via Photon.
+export const POPULAR_PLACES: Place[] = [
+  { name: 'Capitol Park and Lagoon', detail: 'Bacolod', point: [10.67604, 122.9521] },
+  { name: 'Panaad Park and Stadium', detail: 'Bacolod', point: [10.62378, 122.96461] },
+  { name: 'Bacolod City Government Center', detail: 'Bacolod', point: [10.65885, 122.96658] },
+  { name: 'Ayala Malls Capitol Central', detail: 'Bacolod', point: [10.67702, 122.94955] },
+  { name: 'SM City Bacolod', detail: 'Bacolod', point: [10.67221, 122.94436] },
+  { name: 'The Ruins', detail: 'Talisay', point: [10.70921, 122.98266] },
+];

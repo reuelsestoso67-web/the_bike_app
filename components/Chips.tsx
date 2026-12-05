@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, space, TOUCH } from '../constants/theme';
+import { colors, radius, space, TOUCH } from '../constants/theme';
 
 type Props<T> = {
   label?: string;
@@ -43,11 +43,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: space.md,
-    borderRadius: TOUCH / 2,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderRadius: radius.control,
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    borderColor: colors.line,
   },
-  selected: { backgroundColor: colors.primary, borderColor: colors.primary },
-  text: { color: colors.text, fontSize: 14 },
-  selectedText: { color: colors.onPrimary, fontWeight: '600' },
+  selected: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
+  text: { color: colors.text, fontSize: 14, fontWeight: '600' },
+  selectedText: { color: colors.primaryEdge, fontWeight: '800' },
 });

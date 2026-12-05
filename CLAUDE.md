@@ -145,3 +145,8 @@
 - 2026-12-05: Create form location fields search Photon (OpenStreetMap, free,
   fair-use; typed text only leaves the phone) with a map pin button beside each.
   Revisit the provider before wide launch. Home filter bar is fixed above the feed.
+- 2026-12-05: Look follows a Duolingo-style reference (Ron approved): green primary,
+  chunky buttons with a solid bottom edge, 2px outlines (constants/theme). No
+  Duolingo mascot, art or logo. Splash animation waits for a real name and logo.
+- 2026-12-05: Empty location fields list POPULAR_PLACES (lib/places.ts) in a
+  dropdown below the field.

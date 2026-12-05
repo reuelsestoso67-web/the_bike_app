@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     borderRadius: TOUCH / 2,
   },
-  selected: { backgroundColor: colors.primary },
-  text: { color: colors.text, fontSize: 13 },
-  selectedText: { color: colors.onPrimary, fontWeight: '600' },
+  selected: { backgroundColor: colors.primary, borderBottomWidth: 3, borderColor: colors.primaryEdge },
+  text: { color: colors.text, fontSize: 13, fontWeight: '600' },
+  selectedText: { color: colors.onPrimary, fontWeight: '800' },
 });

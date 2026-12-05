@@ -1,9 +1,16 @@
 import { router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
+import type { PropsWithChildren } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { ChatCircle, House, PlusCircle, UserCircle } from '../../components/icons';
 import { APP_NAME } from '../../constants/app';
 import { colors } from '../../constants/theme';
+
+// Boxes the current tab so it reads without relying on color.
+function TabIcon({ focused, children }: PropsWithChildren<{ focused: boolean }>) {
+  return <View style={[styles.icon, focused && styles.iconActive]}>{children}</View>;
+}
 
 // Footer navigation. The tab bar pads itself above the phone's system buttons.
 export default function TabsLayout() {
@@ -20,7 +27,9 @@ export default function TabsLayout() {
           title: 'Home',
           headerTitle: APP_NAME,
           tabBarIcon: ({ color, focused }) => (
-            <House size={26} color={color as string} weight={focused ? 'fill' : 'regular'} />
+            <TabIcon focused={focused}>
+              <House size={26} color={color as string} weight={focused ? 'fill' : 'regular'} />
+            </TabIcon>
           ),
         }}
       />
@@ -28,7 +37,11 @@ export default function TabsLayout() {
         name="create"
         options={{
           title: 'Create',
-          tabBarIcon: ({ color }) => <PlusCircle size={26} color={color as string} />,
+          tabBarIcon: ({ color }) => (
+            <TabIcon focused={false}>
+              <PlusCircle size={26} color={color as string} />
+            </TabIcon>
+          ),
         }}
         listeners={{
           // Opens the form as its own screen so it starts fresh each time.
@@ -43,7 +56,9 @@ export default function TabsLayout() {
         options={{
           title: 'Chats',
           tabBarIcon: ({ color, focused }) => (
-            <ChatCircle size={26} color={color as string} weight={focused ? 'fill' : 'regular'} />
+            <TabIcon focused={focused}>
+              <ChatCircle size={26} color={color as string} weight={focused ? 'fill' : 'regular'} />
+            </TabIcon>
           ),
         }}
       />
@@ -52,10 +67,25 @@ export default function TabsLayout() {
         options={{
           title: 'Profile',
           tabBarIcon: ({ color, focused }) => (
-            <UserCircle size={26} color={color as string} weight={focused ? 'fill' : 'regular'} />
+            <TabIcon focused={focused}>
+              <UserCircle size={26} color={color as string} weight={focused ? 'fill' : 'regular'} />
+            </TabIcon>
           ),
         }}
       />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  icon: {
+    width: 48,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  iconActive: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+});
