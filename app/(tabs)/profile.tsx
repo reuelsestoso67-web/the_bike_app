@@ -62,6 +62,7 @@ export default function ProfileScreen() {
           {!!profile.bio && <Text style={styles.bio}>{profile.bio}</Text>}
           <Button title="My activity" onPress={openActivity} />
           <Button variant="link" title="Edit profile" onPress={() => router.push('/edit-profile')} />
+          <Button variant="link" title="Blocked people" onPress={() => router.push('/blocked')} />
           <Button
             variant="link"
             title="Change password"

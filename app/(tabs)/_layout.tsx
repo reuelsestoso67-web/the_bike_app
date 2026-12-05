@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 
-import { House, PlusCircle, UserCircle } from '../../components/icons';
+import { ChatCircle, House, PlusCircle, UserCircle } from '../../components/icons';
 import { APP_NAME } from '../../constants/app';
 import { colors } from '../../constants/theme';
 
@@ -36,6 +36,15 @@ export default function TabsLayout() {
             e.preventDefault();
             router.push('/activity/new');
           },
+        }}
+      />
+      <Tabs.Screen
+        name="chats"
+        options={{
+          title: 'Chats',
+          tabBarIcon: ({ color, focused }) => (
+            <ChatCircle size={26} color={color as string} weight={focused ? 'fill' : 'regular'} />
+          ),
         }}
       />
       <Tabs.Screen

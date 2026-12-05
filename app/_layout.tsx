@@ -23,6 +23,8 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Back' }} />
         <Stack.Screen name="activity/new" options={{ title: 'New activity' }} />
         <Stack.Screen name="activity/[id]" options={{ title: 'Activity' }} />
+        <Stack.Screen name="chat/[id]" options={{ title: 'Group chat' }} />
+        <Stack.Screen name="blocked" options={{ title: 'Blocked people' }} />
         <Stack.Screen name="my-activity" options={{ title: 'My activity' }} />
         <Stack.Screen name="edit-profile" options={{ title: 'Edit profile' }} />
         <Stack.Screen name="change-password" options={{ title: 'Change password' }} />

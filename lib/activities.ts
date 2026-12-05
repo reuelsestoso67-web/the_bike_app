@@ -109,6 +109,7 @@ export async function createActivity(input: NewActivity): Promise<string> {
 const JOIN_ERRORS: Record<string, string> = {
   workout_full: 'Sorry, this activity is full.',
   workout_ended: 'This activity has already ended.',
+  workout_unavailable: 'This activity is not available to you.',
 };
 
 export async function joinActivity(a: Activity, userId: string): Promise<void> {

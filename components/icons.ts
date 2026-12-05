@@ -15,3 +15,5 @@ export const Funnel: Icon = require('phosphor-react-native/src/icons/Funnel').Fu
 export const House: Icon = require('phosphor-react-native/src/icons/House').House;
 export const PlusCircle: Icon = require('phosphor-react-native/src/icons/PlusCircle').PlusCircle;
 export const NavigationArrow: Icon = require('phosphor-react-native/src/icons/NavigationArrow').NavigationArrow;
+export const ChatCircle: Icon = require('phosphor-react-native/src/icons/ChatCircle').ChatCircle;
+export const PaperPlaneRight: Icon = require('phosphor-react-native/src/icons/PaperPlaneRight').PaperPlaneRight;

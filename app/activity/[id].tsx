@@ -1,4 +1,4 @@
-import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, Text, View } from 'react-native';
 
@@ -7,6 +7,7 @@ import { Badges } from '../../components/Badges';
 import { Button } from '../../components/Button';
 import { JoinButton } from '../../components/JoinButton';
 import { Message } from '../../components/Message';
+import { ReportSheet } from '../../components/ReportSheet';
 import { RouteMap } from '../../components/RouteMap';
 import { Screen } from '../../components/Screen';
 import { colors } from '../../constants/theme';
@@ -18,6 +19,7 @@ import {
   joinedOf,
 } from '../../lib/activities';
 import { parseRoute } from '../../lib/geo';
+import { confirmBlock, type ReportTarget } from '../../lib/safety';
 import { useSession } from '../../lib/session';
 
 export default function ActivityDetail() {
@@ -42,6 +44,9 @@ export default function ActivityDetail() {
   );
 
   const route = parseRoute(activity?.route);
+  const [report, setReport] = useState<ReportTarget | null>(null);
+  const isHost = activity?.host_id === userId;
+  const inChat = !!activity && (isHost || joinedOf(activity).some((p) => p.user_id === userId));
 
   return (
     <Screen top>
@@ -87,6 +92,12 @@ export default function ActivityDetail() {
           {activity.no_drop && <Text style={styles.body}>No-drop ride: nobody is left behind.</Text>}
           {!!activity.description && <Text style={styles.body}>{activity.description}</Text>}
           {userId && <JoinButton activity={activity} userId={userId} onChanged={load} allowLeave />}
+          {inChat && (
+            <Button
+              title="Group chat"
+              onPress={() => router.push({ pathname: '/chat/[id]', params: { id } })}
+            />
+          )}
           <View style={styles.people}>
             <Text style={styles.heading} accessibilityRole="header">
               Who&apos;s joining
@@ -98,6 +109,27 @@ export default function ActivityDetail() {
               </Text>
             ))}
           </View>
+          {userId && !isHost && (
+            <>
+              <Button
+                variant="link"
+                title="Report activity"
+                onPress={() => setReport({ workout_id: activity.id })}
+              />
+              <Button
+                variant="link"
+                title="Block organizer"
+                onPress={() =>
+                  confirmBlock(
+                    userId,
+                    { id: activity.host_id, name: activity.host?.full_name || 'this organizer' },
+                    () => router.replace('/'),
+                  )
+                }
+              />
+              <ReportSheet userId={userId} target={report} onClose={() => setReport(null)} />
+            </>
+          )}
         </>
       ) : (
         !error && <ActivityIndicator size="large" />

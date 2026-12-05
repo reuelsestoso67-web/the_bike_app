@@ -1,7 +1,8 @@
-import { type ComponentRef, type Ref, useState } from 'react';
+import { type ComponentRef, type Ref, useContext, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-native';
 
 import { colors, space, TOUCH } from '../constants/theme';
+import { RevealFocusedContext } from './Screen';
 
 type Props = TextInputProps & { label: string; password?: boolean; ref?: Ref<InputRef> };
 
@@ -10,6 +11,7 @@ export type InputRef = ComponentRef<typeof TextInput>;
 // Visible label (placeholders vanish while typing) and a show/hide for passwords.
 export function Field({ label, password, ...props }: Props) {
   const [visible, setVisible] = useState(false);
+  const reveal = useContext(RevealFocusedContext);
 
   return (
     <View style={styles.container}>
@@ -23,6 +25,10 @@ export function Field({ label, password, ...props }: Props) {
           autoCapitalize={password ? 'none' : undefined}
           autoCorrect={password ? false : undefined}
           {...props}
+          onFocus={(e) => {
+            reveal();
+            props.onFocus?.(e);
+          }}
         />
         {password && (
           <Pressable

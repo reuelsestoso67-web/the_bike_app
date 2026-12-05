@@ -95,98 +95,99 @@ export default function Feed() {
 
   return (
     <View style={styles.screen}>
+      {/* Outside the list, so it stays put while activities scroll. */}
+      <View style={styles.sticky}>
+      <View style={styles.filters}>
+        <View style={styles.bar}>
+          <Segmented
+            value={filters.status}
+            onChange={(status) => change({ status })}
+            options={[
+              { value: null, label: 'All' },
+              { value: 'ongoing', label: 'Ongoing' },
+              { value: 'upcoming', label: 'Upcoming' },
+            ]}
+          />
+          <Pressable
+            style={styles.filterButton}
+            onPress={toggleNearby}
+            disabled={locating}
+            accessibilityRole="button"
+            accessibilityLabel="Sort by nearest"
+            accessibilityState={{ selected: !!here, busy: locating }}>
+            {locating ? (
+              <ActivityIndicator color={colors.primary} />
+            ) : (
+              <NavigationArrow
+                size={22}
+                color={here ? colors.primary : colors.text}
+                weight={here ? 'fill' : 'regular'}
+              />
+            )}
+          </Pressable>
+          <Pressable
+            style={styles.filterButton}
+            onPress={() => setShowFilters(!showFilters)}
+            accessibilityRole="button"
+            accessibilityLabel={`Filters, ${active} active`}
+            accessibilityState={{ expanded: showFilters }}>
+            <Funnel
+              size={22}
+              color={active ? colors.primary : colors.text}
+              weight={active ? 'fill' : 'regular'}
+            />
+            {active > 0 && <Text style={styles.count}>{active}</Text>}
+          </Pressable>
+        </View>
+        {here && <Text style={styles.near}>Sorted by distance from you</Text>}
+        {locationError && (
+          <>
+            <Message text={locationError.message} error />
+            {locationError instanceof LocationDenied && (
+              <Button variant="link" title="Open settings" onPress={() => Linking.openSettings()} />
+            )}
+          </>
+        )}
+        {showFilters && (
+          <>
+            <Chips
+              label="Type"
+              value={filters.type}
+              onChange={(type) => change({ type })}
+              options={[
+                { value: null, label: 'Any' },
+                { value: 'run', label: 'Run' },
+                { value: 'ride', label: 'Ride' },
+                { value: 'workout', label: 'Workout' },
+              ]}
+            />
+            <Chips
+              label="Level"
+              value={filters.difficulty}
+              onChange={(difficulty) => change({ difficulty })}
+              options={[
+                { value: null, label: 'Any' },
+                { value: 'easy', label: 'Easy' },
+                { value: 'moderate', label: 'Moderate' },
+                { value: 'hard', label: 'Hard' },
+              ]}
+            />
+          </>
+        )}
+        {error && (
+          <>
+            <Message text={error} error />
+            <Button variant="link" title="Retry" onPress={load} />
+          </>
+        )}
+      </View>
+      </View>
       <FlatList
         data={shown}
         keyExtractor={(a) => a.id}
         refreshing={refreshing}
         onRefresh={refresh}
         contentContainerStyle={styles.list}
-        ListHeaderComponent={
-          <View style={styles.filters}>
-            <View style={styles.bar}>
-              <Segmented
-                value={filters.status}
-                onChange={(status) => change({ status })}
-                options={[
-                  { value: null, label: 'All' },
-                  { value: 'ongoing', label: 'Ongoing' },
-                  { value: 'upcoming', label: 'Upcoming' },
-                ]}
-              />
-              <Pressable
-                style={styles.filterButton}
-                onPress={toggleNearby}
-                disabled={locating}
-                accessibilityRole="button"
-                accessibilityLabel="Sort by nearest"
-                accessibilityState={{ selected: !!here, busy: locating }}>
-                {locating ? (
-                  <ActivityIndicator color={colors.primary} />
-                ) : (
-                  <NavigationArrow
-                    size={22}
-                    color={here ? colors.primary : colors.text}
-                    weight={here ? 'fill' : 'regular'}
-                  />
-                )}
-              </Pressable>
-              <Pressable
-                style={styles.filterButton}
-                onPress={() => setShowFilters(!showFilters)}
-                accessibilityRole="button"
-                accessibilityLabel={`Filters, ${active} active`}
-                accessibilityState={{ expanded: showFilters }}>
-                <Funnel
-                  size={22}
-                  color={active ? colors.primary : colors.text}
-                  weight={active ? 'fill' : 'regular'}
-                />
-                {active > 0 && <Text style={styles.count}>{active}</Text>}
-              </Pressable>
-            </View>
-            {here && <Text style={styles.near}>Sorted by distance from you</Text>}
-            {locationError && (
-              <>
-                <Message text={locationError.message} error />
-                {locationError instanceof LocationDenied && (
-                  <Button variant="link" title="Open settings" onPress={() => Linking.openSettings()} />
-                )}
-              </>
-            )}
-            {showFilters && (
-              <>
-                <Chips
-                  label="Type"
-                  value={filters.type}
-                  onChange={(type) => change({ type })}
-                  options={[
-                    { value: null, label: 'Any' },
-                    { value: 'run', label: 'Run' },
-                    { value: 'ride', label: 'Ride' },
-                    { value: 'workout', label: 'Workout' },
-                  ]}
-                />
-                <Chips
-                  label="Level"
-                  value={filters.difficulty}
-                  onChange={(difficulty) => change({ difficulty })}
-                  options={[
-                    { value: null, label: 'Any' },
-                    { value: 'easy', label: 'Easy' },
-                    { value: 'moderate', label: 'Moderate' },
-                    { value: 'hard', label: 'Hard' },
-                  ]}
-                />
-              </>
-            )}
-            {error && (
-              <>
-                <Message text={error} error />
-                <Button variant="link" title="Retry" onPress={load} />
-              </>
-            )}
-          </View>
-        }
         ListEmptyComponent={
           error ? undefined : items ? (
             <Message text="No activities match yet. Create one and invite people to join." />
@@ -210,7 +211,13 @@ export default function Feed() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   list: { padding: space.md, gap: space.md, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  filters: { gap: space.sm },
+  sticky: {
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.surface,
+  },
+  filters: { gap: space.sm, width: '100%', maxWidth: 528, alignSelf: 'center' },
   bar: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   filterButton: {
     flexDirection: 'row',

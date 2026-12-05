@@ -65,7 +65,8 @@
   intensity badges (code done; migration + phone test pending)
 - [ ] Stage 2: maps (start/finish pins, route), nearby discovery
   (code done; migration + phone test pending)
-- [ ] Stage 3: automatic per-activity group chat (realtime)
+- [ ] Stage 3: per-activity live chat, plus basic report and block
+  (code done; migration + two-phone test pending)
 - [ ] Stage 4: live GPS group tracking, off-route / falling-behind, organizer view
 - [ ] Stage 5: friends, groups, block, report, moderation
 - Later: reminders, share to Facebook, attendance + reliability, weekly repeat
@@ -130,3 +131,17 @@
   location only, on tap, never uploaded; it sorts the 50 soonest activities.
 - 2026-12-05: Before any APK with maps: add a Google Maps Android API key to the
   react-native-maps config, or the map screens will not work.
+- 2026-12-05: Chat members = host + non-cancelled participants; access stays after
+  the activity ends and stops on leaving. No push notifications or unread counts yet.
+- 2026-12-05: Blocking hides each side's activities and messages and prevents
+  joining. private.is_blocked() must also guard live location in stage 4.
+- 2026-12-05: Reports are insert-only; review them in Supabase Table Editor
+  (public.reports). Chats tab added to the footer.
+- 2026-12-05: Ron is turning Supabase "Confirm email" OFF for testing (supersedes
+  the keep-ON note above). Turn it back ON before public launch and before
+  Facebook login returns: automatic account linking depends on it.
+- 2026-12-05: Keyboard handling is components/KeyboardSpace (keyboard height as
+  bottom padding); don't use KeyboardAvoidingView. Screen already includes it.
+- 2026-12-05: Create form location fields search Photon (OpenStreetMap, free,
+  fair-use; typed text only leaves the phone) with a map pin button beside each.
+  Revisit the provider before wide launch. Home filter bar is fixed above the feed.

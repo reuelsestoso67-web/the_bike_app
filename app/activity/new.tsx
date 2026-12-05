@@ -6,6 +6,7 @@ import { Keyboard, StyleSheet, Text } from 'react-native';
 import { Button } from '../../components/Button';
 import { Chips } from '../../components/Chips';
 import { Field } from '../../components/Field';
+import { LocationField } from '../../components/LocationField';
 import { Message } from '../../components/Message';
 import { RoutePicker } from '../../components/RoutePicker';
 import { Screen } from '../../components/Screen';
@@ -35,7 +36,11 @@ export default function NewActivity() {
   const [hours, setHours] = useState(1);
   const [meetup, setMeetup] = useState('');
   const [finish, setFinish] = useState('');
-  const [route, setRoute] = useState<Point[]>([]);
+  const [startPoint, setStartPoint] = useState<Point | null>(null);
+  const [finishPoint, setFinishPoint] = useState<Point | null>(null);
+  const [via, setVia] = useState<Point[]>([]);
+  // One route: start, any points drawn in between, then finish.
+  const route = startPoint ? [startPoint, ...via, ...(finishPoint ? [finishPoint] : [])] : [];
   const [mapOpen, setMapOpen] = useState(false);
   const [distance, setDistance] = useState('');
   const [slots, setSlots] = useState('10');
@@ -59,6 +64,7 @@ export default function NewActivity() {
     let problem: string | null = null;
     if (!title.trim()) problem = 'Add a title.';
     else if (!meetup.trim()) problem = 'Add a starting point.';
+    else if (finishPoint && !startPoint) problem = 'Mark the starting point on the map too.';
     else if (start.getTime() <= Date.now()) problem = 'Pick a start time in the future.';
     else if (km !== null && !(km > 0 && km < 10000)) problem = 'Distance must be above 0.';
     else if (!(Number.isInteger(max) && max >= 1 && max <= 1000))
@@ -149,20 +155,42 @@ export default function NewActivity() {
           { value: 5, label: '5 h' },
         ]}
       />
-      <Field label="Starting point" value={meetup} onChangeText={setMeetup} maxLength={120} />
-      <Field label="Finish (optional)" value={finish} onChangeText={setFinish} maxLength={120} />
-      <Button
-        variant="link"
-        title={route.length ? `Edit map route (${route.length} points)` : 'Pin route on map (optional)'}
-        onPress={() => {
-          Keyboard.dismiss();
-          setMapOpen(true);
+      <LocationField
+        label="Starting point"
+        name={meetup}
+        point={startPoint}
+        onChange={(name, point) => {
+          setMeetup(name);
+          setStartPoint(point);
         }}
       />
+      <LocationField
+        label="Finish (optional)"
+        name={finish}
+        point={finishPoint}
+        onChange={(name, point) => {
+          setFinish(name);
+          setFinishPoint(point);
+        }}
+      />
+      {startPoint && (
+        <Button
+          variant="link"
+          title={route.length > 1 ? `Edit route line (${route.length} points)` : 'Draw route (optional)'}
+          onPress={() => {
+            Keyboard.dismiss();
+            setMapOpen(true);
+          }}
+        />
+      )}
       <RoutePicker
         visible={mapOpen}
         route={route}
-        onChange={setRoute}
+        onChange={(next) => {
+          setStartPoint(next[0] ?? null);
+          setFinishPoint(next.length > 1 ? next[next.length - 1] : null);
+          setVia(next.slice(1, -1));
+        }}
         onClose={() => setMapOpen(false)}
       />
       <Field
