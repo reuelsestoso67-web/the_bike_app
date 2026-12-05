@@ -31,7 +31,8 @@
 - Reliability score = workouts attended / workouts joined (host marks attendance).
 
 ## Safety & trust
-- Login: Facebook via Supabase Auth (public_profile + email ONLY for now)
+- Login: Facebook (public_profile + email ONLY for now) or email + password, via
+  Supabase Auth. One person = one account across both methods.
 - Sharing: user taps Share → opens Facebook share with workout link. NO auto-posting
   (Facebook removed that API).
 - Later (needs Meta App Review): user_link (show FB profile), user_friends (mutuals)
@@ -52,7 +53,7 @@
 
 ## Progress
 - [x] Phase 1: project setup, Supabase connection, Facebook login, profile
-  (code done; live login not yet tested: needs Supabase + Meta setup)
+  (code done; live email/Facebook login and linking not yet tested)
 - [ ] Phase 2: create workout, feed + map, workout detail, join/leave
 - [ ] Phase 3: workout chat, reminders, share to Facebook
 - [ ] Phase 4: attendance + reliability score, weekly repeat
@@ -78,3 +79,7 @@
   edit the SQL, then `npm run db:migrate`.
 - 2026-12-05: Initial migration applied to Supabase. `migrate deploy` gave P3005 on the
   fresh project, so it was run with `db execute` + `migrate resolve --applied`.
+- 2026-12-05: Added email + password login as a fallback (Ron). Same email links
+  automatically (Supabase; keep "Confirm email" ON). Different or missing Facebook
+  email: user taps "Connect Facebook" in profile (needs "Allow manual linking" ON).
+  Facebook-first users can set a password in profile.

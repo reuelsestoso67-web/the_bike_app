@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { LoginMethods } from '../components/LoginMethods';
 import { useSession } from '../lib/session';
 import { supabase } from '../lib/supabase';
 
@@ -28,6 +29,19 @@ export default function ProfileScreen() {
     load();
   }, [load]);
 
+  // An email account that connects Facebook later has no photo yet.
+  const facebookAvatar: string | undefined = session?.user.user_metadata.avatar_url;
+  useEffect(() => {
+    if (!userId || !profile || profile.avatar_url || !facebookAvatar) return;
+    supabase
+      .from('profiles')
+      .update({ avatar_url: facebookAvatar })
+      .eq('id', userId)
+      .then(({ error }) => {
+        if (!error) setProfile({ ...profile, avatar_url: facebookAvatar });
+      });
+  }, [userId, profile, facebookAvatar]);
+
   return (
     <View style={styles.container}>
       {profile ? (
@@ -47,6 +61,7 @@ export default function ProfileScreen() {
       ) : (
         <ActivityIndicator size="large" />
       )}
+      <LoginMethods />
       <Pressable onPress={() => supabase.auth.signOut()} accessibilityRole="button">
         <Text style={styles.link}>Sign out</Text>
       </Pressable>
