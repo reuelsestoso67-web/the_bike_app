@@ -20,7 +20,10 @@ function RootNavigator() {
   return (
     <Stack>
       <Stack.Protected guard={!!session}>
-        <Stack.Screen name="index" options={{ title: 'Profile' }} />
+        <Stack.Screen name="index" options={{ title: APP_NAME }} />
+        <Stack.Screen name="profile" options={{ title: 'Profile' }} />
+        <Stack.Screen name="activity/new" options={{ title: 'New activity' }} />
+        <Stack.Screen name="activity/[id]" options={{ title: 'Activity' }} />
       </Stack.Protected>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="login" options={{ title: APP_NAME }} />

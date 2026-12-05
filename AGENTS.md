@@ -58,12 +58,21 @@
 - Reuse Field, Button, Message and constants/theme: visible labels, 48px touch
   targets, loading states, errors near the action.
 
-## Progress
-- [x] Phase 1: project setup, Supabase connection, Facebook login, profile
-  (code done; live email/Facebook login and linking not yet tested)
-- [ ] Phase 2: create workout, feed + map, workout detail, join/leave
-- [ ] Phase 3: workout chat, reminders, share to Facebook
-- [ ] Phase 4: attendance + reliability score, weekly repeat
+## Progress (roadmap replaced 2026-12-05 by Ron's social fitness brief)
+- [x] Phase 1: setup, Supabase, email login (Facebook off), profile, password reset
+- [ ] Stage 1: feed, create/schedule, detail, join/leave incl. ongoing, filters,
+  intensity badges (code done; migration + phone test pending)
+- [ ] Stage 2: maps (start/finish pins, route), nearby discovery
+- [ ] Stage 3: automatic per-activity group chat (realtime)
+- [ ] Stage 4: live GPS group tracking, off-route / falling-behind, organizer view
+- [ ] Stage 5: friends, groups, block, report, moderation
+- Later: reminders, share to Facebook, attendance + reliability, weekly repeat
+
+## Live location and safety defaults (Ron approved)
+- Sharing is off until turned on per activity; only current participants see it;
+  stops on leave or end; store latest position only, no history.
+- Blocking and reporting must ship before strangers use chat or live location.
+- Never fake tracking. Background tracking needs a development build.
 
 ## Decisions log
 - 2026-12-03: Expo SDK 58; routes in /app, shared code in /lib and /constants.
@@ -99,3 +108,9 @@
   package `com.workoutapp.prototype`: change before any Play Store upload.
 - 2026-12-05: Added react-native-keyboard-controller (+ reanimated, worklets) for
   keyboard handling.
+- 2026-12-05: Types are run | ride | workout. Activities have end_at (max 24h);
+  status is derived from start_at/end_at. Map coordinates optional until stage 2.
+- 2026-12-05: Joining allowed until end_at. Early joiners can't cancel after start;
+  late joiners can leave. Errors: workout_full, workout_ended.
+- 2026-12-05: Phosphor icons via components/icons.ts only. Lists use FlatList
+  instead of components/Screen.

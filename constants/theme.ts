@@ -7,6 +7,8 @@ export const colors = {
   primary: '#1565d8',
   onPrimary: '#ffffff',
   danger: '#b00020',
+  surface: '#eef0f3',
+  difficulty: { easy: '#d1f2d9', moderate: '#ffe9b3', hard: '#ffd5d5' },
 };
 
 export const space = { sm: 8, md: 16, lg: 24 };

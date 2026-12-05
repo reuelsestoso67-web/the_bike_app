@@ -37,9 +37,11 @@ model workouts {
   description   String   @default("")
   start_at      DateTime @db.Timestamptz(6)
   meetup_name   String
-  meetup_lat    Float
-  meetup_lng    Float
-  distance_km   Decimal  @db.Decimal(6, 2)
+  meetup_lat    Float?
+  meetup_lng    Float?
+  distance_km   Decimal? @db.Decimal(6, 2)
+  end_at        DateTime @db.Timestamptz(6)
+  finish_name   String?
   route_path    String?
   max_slots     Int
   no_drop       Boolean  @default(false)
@@ -51,6 +53,7 @@ model workouts {
   messages     workout_messages[]
 
   @@index([start_at])
+  @@index([end_at])
   @@index([host_id])
   @@schema("public")
 }
