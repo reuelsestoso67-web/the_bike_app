@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { connectFacebook, setPassword } from '../lib/auth';
-import { useSession } from '../lib/session';
+// Facebook is off for now: restore the commented lines to bring it back.
+// import { connectFacebook } from '../lib/auth';
+// import { useSession } from '../lib/session';
+import { setPassword } from '../lib/auth';
 
 export function LoginMethods() {
-  const { session } = useSession();
-  const hasFacebook = session?.user.identities?.some((i) => i.provider === 'facebook');
+  // const { session } = useSession();
+  // const hasFacebook = session?.user.identities?.some((i) => i.provider === 'facebook');
   const [password, setPasswordText] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -25,13 +27,13 @@ export function LoginMethods() {
 
   return (
     <View style={styles.container}>
-      {hasFacebook ? (
+      {/* {hasFacebook ? (
         <Text>Facebook connected</Text>
       ) : (
         <Pressable onPress={() => run(connectFacebook)} disabled={busy} accessibilityRole="button">
           <Text style={styles.link}>Connect Facebook</Text>
         </Pressable>
-      )}
+      )} */}
       <TextInput
         style={styles.input}
         placeholder="New password"
@@ -48,10 +50,10 @@ export function LoginMethods() {
           run(async () => {
             await setPassword(password);
             setPasswordText('');
-            setMessage('Password saved. You can log in with your email.');
+            setMessage('Password saved.');
           })
         }>
-        <Text style={styles.link}>Set or change password</Text>
+        <Text style={styles.link}>Change password</Text>
       </Pressable>
       {message && <Text style={styles.message}>{message}</Text>}
     </View>

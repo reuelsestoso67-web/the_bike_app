@@ -10,7 +10,9 @@ import {
 } from 'react-native';
 
 import { APP_NAME } from '../constants/app';
-import { signInWithEmail, signInWithFacebook, signUpWithEmail } from '../lib/auth';
+// Facebook login is off until the Meta app can go live. See CLAUDE.md.
+// import { signInWithFacebook } from '../lib/auth';
+import { signInWithEmail, signUpWithEmail } from '../lib/auth';
 
 export default function Login() {
   const [busy, setBusy] = useState(false);
@@ -43,7 +45,7 @@ export default function Login() {
       if (await signUpWithEmail(name.trim(), email.trim(), password)) {
         // Supabase sends nothing if the email already has an account.
         setNotice(
-          'Check your email and open the link on this phone. No email? You may already have an account: try logging in or Facebook.',
+          'Check your email and open the link on this phone. No email? You may already have an account: try logging in.',
         );
       }
     });
@@ -53,14 +55,14 @@ export default function Login() {
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <Text style={styles.title}>{APP_NAME}</Text>
       <Text style={styles.subtitle}>Join group runs and rides.</Text>
-      <Pressable
+      {/* <Pressable
         style={styles.button}
         onPress={() => run(signInWithFacebook)}
         disabled={busy}
         accessibilityRole="button">
         <Text style={styles.buttonText}>Continue with Facebook</Text>
       </Pressable>
-      <Text style={styles.or}>or</Text>
+      <Text style={styles.or}>or</Text> */}
       {signingUp && (
         <TextInput
           style={styles.input}

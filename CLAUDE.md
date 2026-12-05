@@ -83,3 +83,6 @@
   automatically (Supabase; keep "Confirm email" ON). Different or missing Facebook
   email: user taps "Connect Facebook" in profile (needs "Allow manual linking" ON).
   Facebook-first users can set a password in profile.
+- 2026-12-05: Facebook login commented out in app/login.tsx and
+  components/LoginMethods.tsx (Ron: no Meta business verification yet). Email +
+  password is the only login for now. Code in lib/auth.ts is kept.
