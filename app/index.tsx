@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, StyleSheet, Text } from 'react-native';
 
+import { Button } from '../components/Button';
+import { Message } from '../components/Message';
+import { Screen } from '../components/Screen';
 import { LoginMethods } from '../components/LoginMethods';
+import { colors } from '../constants/theme';
 import { useSession } from '../lib/session';
 import { supabase } from '../lib/supabase';
 
@@ -43,36 +47,33 @@ export default function ProfileScreen() {
   }, [userId, profile, facebookAvatar]);
 
   return (
-    <View style={styles.container}>
+    <Screen>
       {profile ? (
         <>
           {profile.avatar_url && (
-            <Image source={{ uri: profile.avatar_url }} style={styles.avatar} />
+            <Image
+              source={{ uri: profile.avatar_url }}
+              style={styles.avatar}
+              accessibilityLabel="Profile photo"
+            />
           )}
           <Text style={styles.name}>{profile.full_name}</Text>
         </>
       ) : error ? (
         <>
-          <Text style={styles.error}>{error}</Text>
-          <Pressable onPress={load} accessibilityRole="button">
-            <Text style={styles.link}>Retry</Text>
-          </Pressable>
+          <Message text={error} error />
+          <Button variant="link" title="Retry" onPress={load} />
         </>
       ) : (
         <ActivityIndicator size="large" />
       )}
       <LoginMethods />
-      <Pressable onPress={() => supabase.auth.signOut()} accessibilityRole="button">
-        <Text style={styles.link}>Sign out</Text>
-      </Pressable>
-    </View>
+      <Button variant="link" title="Sign out" onPress={() => supabase.auth.signOut()} />
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 },
-  avatar: { width: 96, height: 96, borderRadius: 48 },
-  name: { fontSize: 22, fontWeight: '600' },
-  error: { color: '#b00020', textAlign: 'center' },
-  link: { color: '#1877F2', fontSize: 16, padding: 8 },
+  avatar: { width: 96, height: 96, borderRadius: 48, alignSelf: 'center' },
+  name: { fontSize: 22, fontWeight: '600', textAlign: 'center', color: colors.text },
 });

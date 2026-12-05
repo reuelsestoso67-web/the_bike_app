@@ -1,18 +1,15 @@
-import { useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { useRef, useState } from 'react';
+import { StyleSheet, Text } from 'react-native';
 
+import { Button } from '../components/Button';
+import { Field, type InputRef } from '../components/Field';
+import { Message } from '../components/Message';
+import { Screen } from '../components/Screen';
 import { APP_NAME } from '../constants/app';
+import { colors } from '../constants/theme';
 // Facebook login is off until the Meta app can go live. See CLAUDE.md.
 // import { signInWithFacebook } from '../lib/auth';
-import { signInWithEmail, signUpWithEmail } from '../lib/auth';
+import { requestPasswordReset, signInWithEmail, signUpWithEmail } from '../lib/auth';
 
 export default function Login() {
   const [busy, setBusy] = useState(false);
@@ -22,6 +19,8 @@ export default function Login() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const emailRef = useRef<InputRef>(null);
+  const passwordRef = useRef<InputRef>(null);
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -51,69 +50,75 @@ export default function Login() {
     });
   }
 
+  function onForgot() {
+    run(async () => {
+      if (!email.trim()) throw new Error('Enter your email first.');
+      await requestPasswordReset(email.trim());
+      // Same message whether or not the account exists.
+      setNotice('If that email has an account, we sent a reset link. Open it on this phone.');
+    });
+  }
+
   return (
-    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+    <Screen>
       <Text style={styles.title}>{APP_NAME}</Text>
       <Text style={styles.subtitle}>Join group runs and rides.</Text>
-      {/* <Pressable
-        style={styles.button}
-        onPress={() => run(signInWithFacebook)}
-        disabled={busy}
-        accessibilityRole="button">
-        <Text style={styles.buttonText}>Continue with Facebook</Text>
-      </Pressable>
-      <Text style={styles.or}>or</Text> */}
+      {/* <Button title="Continue with Facebook" onPress={() => run(signInWithFacebook)} /> */}
       {signingUp && (
-        <TextInput
-          style={styles.input}
-          placeholder="Name"
+        <Field
+          label="Name"
           value={name}
           onChangeText={setName}
           autoComplete="name"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => emailRef.current?.focus()}
         />
       )}
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
+      <Field
+        ref={emailRef}
+        label="Email"
         value={email}
         onChangeText={setEmail}
         keyboardType="email-address"
         autoCapitalize="none"
+        autoCorrect={false}
         autoComplete="email"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => passwordRef.current?.focus()}
       />
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
+      <Field
+        ref={passwordRef}
+        label="Password"
+        password
         value={password}
         onChangeText={setPassword}
-        secureTextEntry
-        autoCapitalize="none"
         autoComplete={signingUp ? 'new-password' : 'current-password'}
+        returnKeyType="go"
+        onSubmitEditing={() => !busy && onSubmit()}
       />
-      <Pressable style={styles.button} onPress={onSubmit} disabled={busy} accessibilityRole="button">
-        <Text style={styles.buttonText}>{signingUp ? 'Create account' : 'Log in'}</Text>
-      </Pressable>
-      <Pressable onPress={() => setSigningUp(!signingUp)} accessibilityRole="button">
-        <Text style={styles.toggle}>
-          {signingUp ? 'I already have an account' : 'Create an account'}
-        </Text>
-      </Pressable>
-      {busy && <ActivityIndicator />}
-      {notice && <Text style={styles.notice}>{notice}</Text>}
-      {error && <Text style={styles.error}>{error}</Text>}
-    </ScrollView>
+      <Message text={error} error />
+      <Message text={notice} />
+      <Button title={signingUp ? 'Create account' : 'Log in'} onPress={onSubmit} loading={busy} />
+      {!signingUp && (
+        <Button variant="link" title="Forgot password?" onPress={onForgot} disabled={busy} />
+      )}
+      <Button
+        variant="link"
+        title={signingUp ? 'I already have an account' : 'Create an account'}
+        disabled={busy}
+        onPress={() => {
+          setSigningUp(!signingUp);
+          setError(null);
+          setNotice(null);
+        }}
+      />
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flexGrow: 1, justifyContent: 'center', padding: 24, gap: 12 },
-  title: { fontSize: 32, fontWeight: '700', textAlign: 'center' },
-  subtitle: { fontSize: 16, textAlign: 'center', marginBottom: 24 },
-  button: { backgroundColor: '#1877F2', borderRadius: 8, padding: 16, alignItems: 'center' },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
-  or: { textAlign: 'center', color: '#666' },
-  input: { borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 12, fontSize: 16 },
-  toggle: { color: '#1877F2', textAlign: 'center', padding: 8 },
-  notice: { textAlign: 'center' },
-  error: { color: '#b00020', textAlign: 'center' },
+  title: { fontSize: 32, fontWeight: '700', textAlign: 'center', color: colors.text },
+  subtitle: { fontSize: 16, textAlign: 'center', color: colors.muted },
 });

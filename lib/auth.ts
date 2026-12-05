@@ -73,7 +73,15 @@ export async function signUpWithEmail(
   return !data.session;
 }
 
-// Lets someone who started with Facebook also log in with email.
+// The emailed link opens app/reset-password. It only works on the phone that asked.
+export async function requestPasswordReset(email: string): Promise<void> {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: Linking.createURL('reset-password'),
+  });
+  if (error) throw error;
+}
+
+// Used by password reset and by the profile screen.
 export async function setPassword(password: string): Promise<void> {
   const { error } = await supabase.auth.updateUser({ password });
   if (error) throw error;

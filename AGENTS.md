@@ -51,6 +51,13 @@
 - Prisma is laptop-only tooling. Never import it in the app; DATABASE_URL never
   gets the EXPO_PUBLIC_ prefix.
 
+## UX (Ron: always invest in UX)
+- Use the UX skills (e.g. ui-ux-pro-max) when building or changing UI.
+- Every screen uses components/Screen: responsive, scrollable, keyboard never
+  covers the focused field. Lists need the same keyboard check.
+- Reuse Field, Button, Message and constants/theme: visible labels, 48px touch
+  targets, loading states, errors near the action.
+
 ## Progress
 - [x] Phase 1: project setup, Supabase connection, Facebook login, profile
   (code done; live email/Facebook login and linking not yet tested)
@@ -86,3 +93,9 @@
 - 2026-12-05: Facebook login commented out in app/login.tsx and
   components/LoginMethods.tsx (Ron: no Meta business verification yet). Email +
   password is the only login for now. Code in lib/auth.ts is kept.
+- 2026-12-05: Public prototype uses email login only. Forgot password added
+  (app/reset-password; add workoutapp://reset-password to Supabase redirect URLs).
+- 2026-12-05: Test APK via EAS (`preview` profile in eas.json). Temporary Android
+  package `com.workoutapp.prototype`: change before any Play Store upload.
+- 2026-12-05: Added react-native-keyboard-controller (+ reanimated, worklets) for
+  keyboard handling.

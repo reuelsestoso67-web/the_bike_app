@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Button } from './Button';
+import { Field } from './Field';
+import { Message } from './Message';
 
 // Facebook is off for now: restore the commented lines to bring it back.
 // import { connectFacebook } from '../lib/auth';
@@ -26,50 +28,32 @@ export function LoginMethods() {
   }
 
   return (
-    <View style={styles.container}>
+    <>
       {/* {hasFacebook ? (
-        <Text>Facebook connected</Text>
+        <Message text="Facebook connected" />
       ) : (
-        <Pressable onPress={() => run(connectFacebook)} disabled={busy} accessibilityRole="button">
-          <Text style={styles.link}>Connect Facebook</Text>
-        </Pressable>
+        <Button variant="link" title="Connect Facebook" onPress={() => run(connectFacebook)} />
       )} */}
-      <TextInput
-        style={styles.input}
-        placeholder="New password"
+      <Field
+        label="New password"
+        password
         value={password}
         onChangeText={setPasswordText}
-        secureTextEntry
-        autoCapitalize="none"
         autoComplete="new-password"
       />
-      <Pressable
-        disabled={busy || !password}
-        accessibilityRole="button"
+      <Message text={message} />
+      <Button
+        title="Change password"
+        loading={busy}
+        disabled={!password}
         onPress={() =>
           run(async () => {
             await setPassword(password);
             setPasswordText('');
             setMessage('Password saved.');
           })
-        }>
-        <Text style={styles.link}>Change password</Text>
-      </Pressable>
-      {message && <Text style={styles.message}>{message}</Text>}
-    </View>
+        }
+      />
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { alignSelf: 'stretch', alignItems: 'center', gap: 8 },
-  input: {
-    alignSelf: 'stretch',
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 16,
-  },
-  link: { color: '#1877F2', fontSize: 16, padding: 8 },
-  message: { textAlign: 'center' },
-});

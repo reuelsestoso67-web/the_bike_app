@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { APP_NAME } from '../constants/app';
 import { SessionProvider, useSession } from '../lib/session';
@@ -24,6 +25,8 @@ function RootNavigator() {
       <Stack.Protected guard={!session}>
         <Stack.Screen name="login" options={{ title: APP_NAME }} />
       </Stack.Protected>
+      {/* Unguarded: the reset link signs the user in while this screen is open. */}
+      <Stack.Screen name="reset-password" options={{ title: 'New password' }} />
       <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
     </Stack>
   );
@@ -31,9 +34,11 @@ function RootNavigator() {
 
 export default function RootLayout() {
   return (
-    <SessionProvider>
-      <RootNavigator />
-      <StatusBar style="dark" />
-    </SessionProvider>
+    <KeyboardProvider>
+      <SessionProvider>
+        <RootNavigator />
+        <StatusBar style="dark" />
+      </SessionProvider>
+    </KeyboardProvider>
   );
 }
