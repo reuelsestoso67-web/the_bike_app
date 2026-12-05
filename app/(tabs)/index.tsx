@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { Text } from '../../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { ActivityCard } from '../../components/ActivityCard';
 import { ActivityRow } from '../../components/ActivityRow';
@@ -131,6 +132,7 @@ export default function Feed() {
           <Text style={styles.near}>Search activities or people…</Text>
         </Pressable>
         <View style={styles.bar}>
+          <View style={styles.pillsWrap}>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -164,18 +166,37 @@ export default function Feed() {
               </Pressable>
             ))}
           </ScrollView>
+            {/* Soft edge so pills fade out instead of being cut against the button. */}
+            <Svg style={styles.fade} width={24} height="100%" pointerEvents="none">
+              <Defs>
+                <LinearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+                  <Stop offset="0" stopColor={colors.background} stopOpacity={0} />
+                  <Stop offset="1" stopColor={colors.background} stopOpacity={1} />
+                </LinearGradient>
+              </Defs>
+              <Rect width="24" height="100%" fill="url(#fade)" />
+            </Svg>
+          </View>
           <Pressable
-            style={styles.filterButton}
+            style={({ pressed }) => [
+              styles.filterButton,
+              (showFilters || active > 0) && styles.filterOn,
+              pressed && styles.filterPressed,
+            ]}
             onPress={() => setShowFilters(!showFilters)}
             accessibilityRole="button"
             accessibilityLabel={`More filters, ${active} active`}
             accessibilityState={{ expanded: showFilters }}>
             <Funnel
               size={22}
-              color={active ? colors.primary : colors.text}
-              weight={active ? 'fill' : 'regular'}
+              color={showFilters || active > 0 ? colors.onPrimary : colors.text}
+              weight={active ? 'fill' : 'bold'}
             />
-            {active > 0 && <Text style={styles.count}>{active}</Text>}
+            {active > 0 && (
+              <View style={styles.badge}>
+                <Text style={styles.count}>{active}</Text>
+              </View>
+            )}
           </Pressable>
         </View>
         {here && <Text style={styles.near}>Sorted by distance from you</Text>}
@@ -281,7 +302,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   hello: { fontSize: 24, fontWeight: '800', color: colors.text },
-  pills: { gap: space.sm },
+  // Right padding lets the last pill scroll clear of the fade.
+  pills: { gap: space.sm, paddingRight: space.lg },
+  pillsWrap: { flex: 1 },
+  fade: { position: 'absolute', top: 0, right: 0, bottom: 0 },
   pill: {
     minHeight: TOUCH,
     minWidth: 84,
@@ -295,15 +319,33 @@ const styles = StyleSheet.create({
   pillText: { fontSize: 14, fontWeight: '600', color: colors.text },
   pillTextOn: { color: colors.onPrimary },
   filters: { gap: space.sm, width: '100%', maxWidth: 528, alignSelf: 'center' },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   filterButton: {
-    flexDirection: 'row',
+    width: TOUCH,
+    height: TOUCH,
+    borderRadius: TOUCH / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: TOUCH,
-    minHeight: TOUCH,
-    gap: 2,
+    backgroundColor: colors.card,
+    borderWidth: 2,
+    borderColor: colors.line,
+  },
+  filterOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  filterPressed: { transform: [{ scale: 0.94 }] },
+  badge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 4,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.accent,
+    borderWidth: 2,
+    borderColor: colors.background,
   },
   near: { color: colors.muted, fontSize: 13 },
-  count: { color: colors.primary, fontWeight: '700' },
+  count: { color: colors.text, fontSize: 11, fontWeight: '800' },
 });
