@@ -122,3 +122,5 @@
   would go on the profile screen (connectFacebook is still in lib/auth).
 - 2026-12-05: Demo posts are titled "[Demo]": `npm run db:demo` /
   `npm run db:demo:remove`. Remove before public testing.
+- 2026-12-05: Demo posts are hosted by a password-less dummy account "Demo Host"
+  (demo-host@example.com), created and removed by the demo scripts.
