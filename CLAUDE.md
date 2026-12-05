@@ -53,8 +53,9 @@
 
 ## UX (Ron: always invest in UX)
 - Use the UX skills (e.g. ui-ux-pro-max) when building or changing UI.
-- Every screen uses components/Screen: responsive, scrollable, keyboard never
-  covers the focused field. Lists need the same keyboard check.
+- ALWAYS make the UI adjust to the keyboard (Ron). Fields AND the submit button
+  must stay visible or reachable. Use components/Screen; lists, chat and modals
+  need the same. Check on a real phone with the keyboard open.
 - Reuse Field, Button, Message and constants/theme: visible labels, 48px touch
   targets, loading states, errors near the action.
 
