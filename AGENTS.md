@@ -64,6 +64,7 @@
 - [ ] Stage 1: feed, create/schedule, detail, join/leave incl. ongoing, filters,
   intensity badges (code done; migration + phone test pending)
 - [ ] Stage 2: maps (start/finish pins, route), nearby discovery
+  (code done; migration + phone test pending)
 - [ ] Stage 3: automatic per-activity group chat (realtime)
 - [ ] Stage 4: live GPS group tracking, off-route / falling-behind, organizer view
 - [ ] Stage 5: friends, groups, block, report, moderation
@@ -124,3 +125,8 @@
   `npm run db:demo:remove`. Remove before public testing.
 - 2026-12-05: Demo posts are hosted by a password-less dummy account "Demo Host"
   (demo-host@example.com), created and removed by the demo scripts.
+- 2026-12-05: Routes are workouts.route jsonb [[lat,lng],...], max 200, drawn by
+  tapping the map (straight lines; GPX later). Nearby sorting uses foreground
+  location only, on tap, never uploaded; it sorts the 50 soonest activities.
+- 2026-12-05: Before any APK with maps: add a Google Maps Android API key to the
+  react-native-maps config, or the map screens will not work.

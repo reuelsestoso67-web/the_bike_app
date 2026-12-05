@@ -1,12 +1,13 @@
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, StyleSheet, Text, View } from 'react-native';
 
 import { ActivityInfo } from '../../components/ActivityInfo';
 import { Badges } from '../../components/Badges';
 import { Button } from '../../components/Button';
 import { JoinButton } from '../../components/JoinButton';
 import { Message } from '../../components/Message';
+import { RouteMap } from '../../components/RouteMap';
 import { Screen } from '../../components/Screen';
 import { colors } from '../../constants/theme';
 import {
@@ -16,6 +17,7 @@ import {
   getActivity,
   joinedOf,
 } from '../../lib/activities';
+import { parseRoute } from '../../lib/geo';
 import { useSession } from '../../lib/session';
 
 export default function ActivityDetail() {
@@ -39,6 +41,8 @@ export default function ActivityDetail() {
     }, [load]),
   );
 
+  const route = parseRoute(activity?.route);
+
   return (
     <Screen top>
       {error && (
@@ -56,6 +60,27 @@ export default function ActivityDetail() {
           <Text style={styles.muted}>Hosted by {activity.host?.full_name || 'a member'}</Text>
           <ActivityInfo activity={activity} />
           <Text style={styles.muted}>Ends {formatWhen(activity.end_at)}</Text>
+          {route.length > 0 ? (
+            <>
+              <RouteMap style={styles.map} route={route} />
+              {route.length > 1 && (
+                <Text style={styles.muted}>
+                  Route sketched by the organizer. Lines do not follow roads.
+                </Text>
+              )}
+              <Button
+                variant="link"
+                title="Directions to start"
+                onPress={() =>
+                  Linking.openURL(
+                    `https://www.google.com/maps/dir/?api=1&destination=${route[0][0]},${route[0][1]}`,
+                  ).catch(() => setError('Could not open Maps.'))
+                }
+              />
+            </>
+          ) : (
+            <Text style={styles.muted}>The organizer has not pinned a map route.</Text>
+          )}
           <Text style={styles.body}>
             Intensity: {DIFFICULTY_HINT[activity.type][activity.difficulty]}
           </Text>
@@ -87,4 +112,5 @@ const styles = StyleSheet.create({
   body: { fontSize: 16, lineHeight: 24, color: colors.text },
   muted: { fontSize: 14, color: colors.muted },
   people: { gap: 4 },
+  map: { height: 260 },
 });

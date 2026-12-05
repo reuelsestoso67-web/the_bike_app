@@ -36,6 +36,9 @@ export type Activity = {
   distance_km: number | null;
   max_slots: number;
   no_drop: boolean;
+  meetup_lat: number | null;
+  meetup_lng: number | null;
+  route: unknown;
   host: { full_name: string } | null;
   workout_participants: {
     user_id: string;
@@ -49,6 +52,7 @@ export type NewActivity = Omit<Activity, 'id' | 'host' | 'workout_participants'>
 
 const SELECT = `id, host_id, type, difficulty, title, description, start_at, end_at,
   meetup_name, finish_name, distance_km, max_slots, no_drop,
+  meetup_lat, meetup_lng, route,
   host:profiles!workouts_host_id_fkey(full_name),
   workout_participants(user_id, status, joined_at,
     profile:profiles!workout_participants_user_id_fkey(full_name))`;

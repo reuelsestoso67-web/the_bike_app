@@ -1,12 +1,13 @@
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { Keyboard, StyleSheet, Text } from 'react-native';
 
 import { Button } from '../../components/Button';
 import { Chips } from '../../components/Chips';
 import { Field } from '../../components/Field';
 import { Message } from '../../components/Message';
+import { RoutePicker } from '../../components/RoutePicker';
 import { Screen } from '../../components/Screen';
 import { colors } from '../../constants/theme';
 import {
@@ -16,6 +17,7 @@ import {
   DIFFICULTY_HINT,
   formatWhen,
 } from '../../lib/activities';
+import type { Point } from '../../lib/geo';
 import { useSession } from '../../lib/session';
 
 export default function NewActivity() {
@@ -33,6 +35,8 @@ export default function NewActivity() {
   const [hours, setHours] = useState(1);
   const [meetup, setMeetup] = useState('');
   const [finish, setFinish] = useState('');
+  const [route, setRoute] = useState<Point[]>([]);
+  const [mapOpen, setMapOpen] = useState(false);
   const [distance, setDistance] = useState('');
   const [slots, setSlots] = useState('10');
   const [noDrop, setNoDrop] = useState(0);
@@ -77,6 +81,9 @@ export default function NewActivity() {
         distance_km: km,
         max_slots: max,
         no_drop: type === 'ride' && noDrop === 1,
+        meetup_lat: route[0]?.[0] ?? null,
+        meetup_lng: route[0]?.[1] ?? null,
+        route: route.length ? route : null,
       });
       router.replace({ pathname: '/activity/[id]', params: { id } });
     } catch {
@@ -144,6 +151,20 @@ export default function NewActivity() {
       />
       <Field label="Starting point" value={meetup} onChangeText={setMeetup} maxLength={120} />
       <Field label="Finish (optional)" value={finish} onChangeText={setFinish} maxLength={120} />
+      <Button
+        variant="link"
+        title={route.length ? `Edit map route (${route.length} points)` : 'Pin route on map (optional)'}
+        onPress={() => {
+          Keyboard.dismiss();
+          setMapOpen(true);
+        }}
+      />
+      <RoutePicker
+        visible={mapOpen}
+        route={route}
+        onChange={setRoute}
+        onClose={() => setMapOpen(false)}
+      />
       <Field
         label="Distance in km (optional)"
         value={distance}

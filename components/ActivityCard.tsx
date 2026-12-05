@@ -7,9 +7,14 @@ import { ActivityInfo } from './ActivityInfo';
 import { Badges } from './Badges';
 import { JoinButton } from './JoinButton';
 
-type Props = { activity: Activity; userId?: string; onChanged: () => Promise<void> | void };
+type Props = {
+  activity: Activity;
+  userId?: string;
+  onChanged: () => Promise<void> | void;
+  away?: number | null;
+};
 
-export function ActivityCard({ activity, userId, onChanged }: Props) {
+export function ActivityCard({ activity, userId, onChanged, away }: Props) {
   return (
     <View style={styles.card}>
       <Link href={{ pathname: '/activity/[id]', params: { id: activity.id } }} asChild>
@@ -18,6 +23,7 @@ export function ActivityCard({ activity, userId, onChanged }: Props) {
           <Text style={styles.title}>{activity.title}</Text>
           <Text style={styles.host}>Hosted by {activity.host?.full_name || 'a member'}</Text>
           <ActivityInfo activity={activity} />
+          {away != null && <Text style={styles.host}>{away.toFixed(1)} km away (straight line)</Text>}
         </Pressable>
       </Link>
       {userId && <JoinButton activity={activity} userId={userId} onChanged={onChanged} />}

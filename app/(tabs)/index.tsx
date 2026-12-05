@@ -1,14 +1,24 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  Linking,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
 import { ActivityCard } from '../../components/ActivityCard';
 import { Button } from '../../components/Button';
 import { Chips } from '../../components/Chips';
-import { Funnel } from '../../components/icons';
+import { Funnel, NavigationArrow } from '../../components/icons';
 import { Message } from '../../components/Message';
+import { Segmented } from '../../components/Segmented';
 import { colors, space, TOUCH } from '../../constants/theme';
-import { type Activity, type Filters, listActivities } from '../../lib/activities';
+import { type Activity, type Filters, listActivities, statusOf } from '../../lib/activities';
+import { currentPosition, distanceKm, LocationDenied, type Point } from '../../lib/geo';
 import { useSession } from '../../lib/session';
 
 export default function Feed() {
@@ -19,6 +29,33 @@ export default function Feed() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const request = useRef(0);
+  const [here, setHere] = useState<Point | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState<Error | null>(null);
+
+  async function toggleNearby() {
+    setLocationError(null);
+    if (here) return setHere(null);
+    setLocating(true);
+    try {
+      setHere(await currentPosition());
+    } catch (e) {
+      setLocationError(e instanceof Error ? e : new Error('Could not get your location.'));
+    }
+    setLocating(false);
+  }
+
+  const away = (a: Activity) =>
+    here && a.meetup_lat != null && a.meetup_lng != null
+      ? distanceKm(here, [a.meetup_lat, a.meetup_lng])
+      : null;
+  // Near me: ongoing still leads, then closest first; unpinned activities go last.
+  const rank = (a: Activity) => (statusOf(a) === 'ongoing' ? 0 : 1);
+  const shown = here
+    ? [...(items ?? [])].sort(
+        (a, b) => rank(a) - rank(b) || (away(a) ?? 1e9) - (away(b) ?? 1e9),
+      )
+    : (items ?? []);
 
   const load = useCallback(async () => {
     const current = ++request.current;
@@ -59,7 +96,7 @@ export default function Feed() {
   return (
     <View style={styles.screen}>
       <FlatList
-        data={items ?? []}
+        data={shown}
         keyExtractor={(a) => a.id}
         refreshing={refreshing}
         onRefresh={refresh}
@@ -67,17 +104,32 @@ export default function Feed() {
         ListHeaderComponent={
           <View style={styles.filters}>
             <View style={styles.bar}>
-              <View style={styles.status}>
-                <Chips
-                  value={filters.status}
-                  onChange={(status) => change({ status })}
-                  options={[
-                    { value: null, label: 'All' },
-                    { value: 'ongoing', label: 'Ongoing' },
-                    { value: 'upcoming', label: 'Upcoming' },
-                  ]}
-                />
-              </View>
+              <Segmented
+                value={filters.status}
+                onChange={(status) => change({ status })}
+                options={[
+                  { value: null, label: 'All' },
+                  { value: 'ongoing', label: 'Ongoing' },
+                  { value: 'upcoming', label: 'Upcoming' },
+                ]}
+              />
+              <Pressable
+                style={styles.filterButton}
+                onPress={toggleNearby}
+                disabled={locating}
+                accessibilityRole="button"
+                accessibilityLabel="Sort by nearest"
+                accessibilityState={{ selected: !!here, busy: locating }}>
+                {locating ? (
+                  <ActivityIndicator color={colors.primary} />
+                ) : (
+                  <NavigationArrow
+                    size={22}
+                    color={here ? colors.primary : colors.text}
+                    weight={here ? 'fill' : 'regular'}
+                  />
+                )}
+              </Pressable>
               <Pressable
                 style={styles.filterButton}
                 onPress={() => setShowFilters(!showFilters)}
@@ -92,6 +144,15 @@ export default function Feed() {
                 {active > 0 && <Text style={styles.count}>{active}</Text>}
               </Pressable>
             </View>
+            {here && <Text style={styles.near}>Sorted by distance from you</Text>}
+            {locationError && (
+              <>
+                <Message text={locationError.message} error />
+                {locationError instanceof LocationDenied && (
+                  <Button variant="link" title="Open settings" onPress={() => Linking.openSettings()} />
+                )}
+              </>
+            )}
             {showFilters && (
               <>
                 <Chips
@@ -134,7 +195,12 @@ export default function Feed() {
           )
         }
         renderItem={({ item }) => (
-          <ActivityCard activity={item} userId={userId} onChanged={load} />
+          <ActivityCard
+            activity={item}
+            userId={userId}
+            onChanged={load}
+            away={away(item)}
+          />
         )}
       />
     </View>
@@ -145,8 +211,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   list: { padding: space.md, gap: space.md, width: '100%', maxWidth: 560, alignSelf: 'center' },
   filters: { gap: space.sm },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  status: { flex: 1 },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   filterButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -155,5 +220,6 @@ const styles = StyleSheet.create({
     minHeight: TOUCH,
     gap: 2,
   },
+  near: { color: colors.muted, fontSize: 13 },
   count: { color: colors.primary, fontWeight: '700' },
 });

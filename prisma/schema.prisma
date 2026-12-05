@@ -43,6 +43,7 @@ model workouts {
   distance_km   Decimal? @db.Decimal(6, 2)
   end_at        DateTime @db.Timestamptz(6)
   finish_name   String?
+  route         Json?
   route_path    String?
   max_slots     Int
   no_drop       Boolean  @default(false)
