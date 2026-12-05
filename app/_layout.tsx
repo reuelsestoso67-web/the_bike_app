@@ -20,10 +20,12 @@ function RootNavigator() {
   return (
     <Stack>
       <Stack.Protected guard={!!session}>
-        <Stack.Screen name="index" options={{ title: APP_NAME }} />
-        <Stack.Screen name="profile" options={{ title: 'Profile' }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Back' }} />
         <Stack.Screen name="activity/new" options={{ title: 'New activity' }} />
         <Stack.Screen name="activity/[id]" options={{ title: 'Activity' }} />
+        <Stack.Screen name="my-activity" options={{ title: 'My activity' }} />
+        <Stack.Screen name="edit-profile" options={{ title: 'Edit profile' }} />
+        <Stack.Screen name="change-password" options={{ title: 'Change password' }} />
       </Stack.Protected>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="login" options={{ title: APP_NAME }} />

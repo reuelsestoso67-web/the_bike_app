@@ -126,3 +126,22 @@ export async function leaveActivity(id: string, userId: string): Promise<void> {
   // Row-level security filters out a blocked update without raising an error.
   if (error || !data.length) throw new Error('You can no longer leave this activity.');
 }
+
+// Everything a person posted or joined, including past ones, newest first.
+export async function listMyActivities(
+  userId: string,
+  which: 'hosted' | 'joined',
+): Promise<Activity[]> {
+  const q =
+    which === 'hosted'
+      ? supabase.from('workouts').select(SELECT).eq('host_id', userId)
+      : supabase
+          .from('workouts')
+          // A second, inner join filters by me without trimming the participant list.
+          .select(`${SELECT}, mine:workout_participants!inner(user_id)`)
+          .eq('mine.user_id', userId)
+          .neq('mine.status', 'cancelled');
+  const { data, error } = await q.order('start_at', { ascending: false }).limit(50);
+  if (error) throw error;
+  return data as unknown as Activity[];
+}

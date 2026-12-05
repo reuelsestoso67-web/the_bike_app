@@ -35,7 +35,9 @@
     "web": "expo start --web",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:status": "prisma migrate status"
+    "db:status": "prisma migrate status",
+    "db:demo": "prisma db execute --file prisma/demo.sql",
+    "db:demo:remove": "prisma db execute --file prisma/demo-remove.sql"
   },
   "private": true,
   "overrides": {

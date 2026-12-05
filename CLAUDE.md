@@ -115,3 +115,10 @@
   late joiners can leave. Errors: workout_full, workout_ended.
 - 2026-12-05: Phosphor icons via components/icons.ts only. Lists use FlatList
   instead of components/Screen.
+- 2026-12-05: Footer tabs (Home, Create, Profile) in app/(tabs). Add Chat/Groups
+  tabs only when they work. Feed shows status chips; type/level behind a filter icon.
+- 2026-12-05: Profile has name + bio (edit-profile), change-password screen and
+  "My activity" (posted/joined). LoginMethods removed: a "Connect Facebook" button
+  would go on the profile screen (connectFacebook is still in lib/auth).
+- 2026-12-05: Demo posts are titled "[Demo]": `npm run db:demo` /
+  `npm run db:demo:remove`. Remove before public testing.

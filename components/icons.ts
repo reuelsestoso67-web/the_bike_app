@@ -11,3 +11,6 @@ export const PersonSimpleRun: Icon = require('phosphor-react-native/src/icons/Pe
 export const Plus: Icon = require('phosphor-react-native/src/icons/Plus').Plus;
 export const UserCircle: Icon = require('phosphor-react-native/src/icons/UserCircle').UserCircle;
 export const UsersThree: Icon = require('phosphor-react-native/src/icons/UsersThree').UsersThree;
+export const Funnel: Icon = require('phosphor-react-native/src/icons/Funnel').Funnel;
+export const House: Icon = require('phosphor-react-native/src/icons/House').House;
+export const PlusCircle: Icon = require('phosphor-react-native/src/icons/PlusCircle').PlusCircle;
