@@ -1,3 +1,4 @@
+import type { PropsWithChildren } from 'react';
 import { type StyleProp, type ViewStyle } from 'react-native';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 
@@ -8,6 +9,8 @@ type Props = {
   route: Point[];
   onPress?: (point: Point) => void;
   style?: StyleProp<ViewStyle>;
+  // What to frame at first, when it is not the route.
+  focus?: Point[];
 };
 
 // A region that fits every point, with a margin.
@@ -25,13 +28,13 @@ function regionFor(points: Point[]) {
   };
 }
 
-export function RouteMap({ route, onPress, style }: Props) {
+export function RouteMap({ route, onPress, style, focus, children }: PropsWithChildren<Props>) {
   const finish = route.length > 1 ? route[route.length - 1] : null;
 
   return (
     <MapView
       style={style}
-      initialRegion={regionFor(route)}
+      initialRegion={regionFor(focus ?? route)}
       onPress={
         onPress &&
         ((e) => {
@@ -44,6 +47,7 @@ export function RouteMap({ route, onPress, style }: Props) {
       {finish && (
         <Polyline coordinates={route.map(toLatLng)} strokeColor={colors.primary} strokeWidth={4} />
       )}
+      {children}
     </MapView>
   );
 }

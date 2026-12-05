@@ -19,6 +19,7 @@ import {
   joinedOf,
 } from '../../lib/activities';
 import { parseRoute } from '../../lib/geo';
+import { liveWindow } from '../../lib/live';
 import { confirmBlock, type ReportTarget } from '../../lib/safety';
 import { useSession } from '../../lib/session';
 
@@ -92,6 +93,15 @@ export default function ActivityDetail() {
           {activity.no_drop && <Text style={styles.body}>No-drop ride: nobody is left behind.</Text>}
           {!!activity.description && <Text style={styles.body}>{activity.description}</Text>}
           {userId && <JoinButton activity={activity} userId={userId} onChanged={load} allowLeave />}
+          {inChat && liveWindow(activity) === 'open' && (
+            <Button
+              title="Live map"
+              onPress={() => router.push({ pathname: '/track/[id]', params: { id } })}
+            />
+          )}
+          {inChat && liveWindow(activity) === 'early' && (
+            <Text style={styles.muted}>The live map opens 30 minutes before the start.</Text>
+          )}
           {inChat && (
             <Button
               title="Group chat"

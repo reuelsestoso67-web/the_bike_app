@@ -68,6 +68,7 @@
 - [ ] Stage 3: per-activity live chat, plus basic report and block
   (code done; migration + two-phone test pending)
 - [ ] Stage 4: live GPS group tracking, off-route / falling-behind, organizer view
+  (code done, app-open tracking only; migration + two-phone test pending)
 - [ ] Stage 5: friends, groups, block, report, moderation
 - Later: reminders, share to Facebook, attendance + reliability, weekly repeat
 
@@ -150,3 +151,8 @@
   Duolingo mascot, art or logo. Splash animation waits for a real name and logo.
 - 2026-12-05: Empty location fields list POPULAR_PLACES (lib/places.ts) in a
   dropdown below the field.
+- 2026-12-05: Live map (app/track/[id]) opens 30 min before start until end_at.
+  Foreground only; screen kept awake; sharing stops on leaving the screen. Table
+  live_locations holds latest position, hidden after 15 min; polled every 10 s.
+- 2026-12-05: Off-route = 300 m from the sketched line; behind = 500 m (run,
+  workout) or 1.5 km (ride) behind the front (lib/track.ts). Tune after field tests.
