@@ -1,7 +1,8 @@
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Keyboard, StyleSheet, Text } from 'react-native';
+import { Keyboard, StyleSheet } from 'react-native';
+import { Text } from '../../components/Text';
 
 import { Button } from '../../components/Button';
 import { Chips } from '../../components/Chips';

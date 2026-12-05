@@ -1,7 +1,8 @@
 import { type ComponentRef, type Ref, useContext, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
+import { Text } from './Text';
 
-import { colors, radius, space, TOUCH } from '../constants/theme';
+import { colors, fonts, radius, space, TOUCH } from '../constants/theme';
 import { RevealFocusedContext } from './Screen';
 
 type Props = TextInputProps & { label: string; password?: boolean; ref?: Ref<InputRef> };
@@ -67,6 +68,7 @@ const styles = StyleSheet.create({
     minHeight: TOUCH,
     paddingHorizontal: space.md,
     fontSize: 16,
+    fontFamily: fonts.regular,
     color: colors.text,
   },
   toggle: { minHeight: TOUCH, minWidth: TOUCH, justifyContent: 'center', paddingHorizontal: 12 },

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "[App]",
+    "name": "Otter Lane",
     "slug": "workout-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -32,7 +32,8 @@
         {
           "locationWhenInUsePermission": "Used to show activities near you."
         }
-      ]
+      ],
+      "expo-font"
     ],
     "scheme": "workoutapp"
   }

@@ -1,35 +1,35 @@
-import { router, useFocusEffect } from 'expo-router';
-import { setStatusBarStyle } from 'expo-status-bar';
-import { useCallback } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
+import { router } from 'expo-router';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown, FadeInUp, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { Button } from '../components/Button';
-import { Bicycle, Mountains, PersonSimpleRun } from '../components/icons';
-import { APP_NAME } from '../constants/app';
+import { Logo } from '../components/Logo';
+import { Ollie } from '../components/Ollie';
+import { Text } from '../components/Text';
+import { TAGLINE } from '../constants/app';
 import { colors, space } from '../constants/theme';
 
-// First screen when signed out. Drawn scenery stands in for a photo and logo.
+// First screen when signed out: brand, Ollie, and the two ways in.
 export default function Welcome() {
   const insets = useSafeAreaInsets();
 
-  // Light clock and battery icons on the dark background, only while here.
-  useFocusEffect(
-    useCallback(() => {
-      setStatusBarStyle('light');
-      return () => setStatusBarStyle('dark');
-    }, []),
-  );
-
   return (
     <View style={styles.screen}>
-      <View style={styles.scenery} pointerEvents="none">
-        <Svg width="100%" height="100%" viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice">
-          <Circle cx="270" cy="80" r="36" fill={colors.accent} opacity={0.35} />
-          <Path d="M0 200 L80 110 L140 170 L220 90 L310 190 L360 150 V300 H0Z" fill="#23685a" />
-          <Path d="M0 240 Q100 180 200 230 T360 220 V300 H0Z" fill={colors.primaryEdge} />
+      <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Svg width="100%" height="100%" viewBox="0 0 360 760" preserveAspectRatio="xMidYMax slice">
+          <Defs>
+            <LinearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor="#dff0d0" />
+              <Stop offset="0.55" stopColor={colors.background} />
+            </LinearGradient>
+          </Defs>
+          <Rect width="360" height="760" fill="url(#sky)" />
+          {/* Far ridge, near hills, then the dark meadow the buttons sit on. */}
+          <Path d="M0 470 L60 420 L110 450 L170 390 L240 445 L300 405 L360 440 V760 H0Z" fill="#cfe5c4" />
+          <Path d="M0 510 Q90 460 180 495 T360 480 V760 H0Z" fill="#2f7a5f" />
+          <Path d="M0 545 Q120 505 220 535 T360 530 V760 H0Z" fill={colors.primary} />
         </Svg>
       </View>
       <ScrollView
@@ -37,29 +37,21 @@ export default function Welcome() {
           styles.content,
           { paddingTop: insets.top + space.lg, paddingBottom: insets.bottom + space.md },
         ]}>
-        <View style={styles.brand}>
-          <Animated.View entering={ZoomIn.springify().damping(12)}>
-            <Mountains size={88} color={colors.accent} weight="fill" />
-          </Animated.View>
-          <Animated.View entering={FadeInDown.delay(150).duration(300)} style={styles.words}>
-            <Text style={styles.title} accessibilityRole="header">
-              {APP_NAME}
-            </Text>
-            <Text style={styles.subtitle}>Ride. Run. Connect.</Text>
-            <View style={styles.icons}>
-              <Bicycle size={28} color={colors.onPrimary} />
-              <PersonSimpleRun size={28} color={colors.onPrimary} />
-            </View>
-          </Animated.View>
-        </View>
-        <View style={styles.actions}>
+        <Animated.View entering={FadeInDown.duration(350)} style={styles.brand}>
+          <Logo tagline="Ride. Run. Connect." />
+        </Animated.View>
+        <Animated.View entering={ZoomIn.delay(150).springify().damping(12)} style={styles.mascot}>
+          <Ollie pose="hero" size={220} label="Ollie the otter waving hello" />
+        </Animated.View>
+        <Animated.View entering={FadeInUp.delay(250).duration(300)} style={styles.actions}>
+          <Text style={styles.tagline}>{TAGLINE}</Text>
           <Button
             variant="accent"
             title="Get started →"
             onPress={() => router.push({ pathname: '/login', params: { mode: 'signup' } })}
           />
           <Button variant="ghost" title="Sign in" onPress={() => router.push('/login')} />
-        </View>
+        </Animated.View>
       </ScrollView>
     </View>
   );
@@ -67,20 +59,17 @@ export default function Welcome() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.primary },
-  scenery: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '55%' },
   content: {
     flexGrow: 1,
     justifyContent: 'space-between',
-    gap: space.lg,
+    gap: space.md,
     paddingHorizontal: space.lg,
     width: '100%',
     maxWidth: 480,
     alignSelf: 'center',
   },
-  brand: { alignItems: 'center', gap: space.sm, paddingTop: space.lg },
-  words: { alignItems: 'center', gap: space.sm },
-  title: { fontSize: 40, fontWeight: '800', textAlign: 'center', color: colors.onPrimary },
-  subtitle: { fontSize: 17, color: colors.onPrimary },
-  icons: { flexDirection: 'row', gap: space.md },
-  actions: { gap: 4 },
+  brand: { paddingTop: space.md },
+  mascot: { alignItems: 'center' },
+  tagline: { color: colors.onPrimary, fontSize: 16, fontWeight: '700', textAlign: 'center' },
+  actions: { gap: space.sm },
 });

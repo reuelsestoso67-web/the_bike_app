@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../../components/Text';
 
 import { Button } from '../../components/Button';
 import { UserCircle } from '../../components/icons';
@@ -8,7 +9,6 @@ import { Message } from '../../components/Message';
 import { Screen } from '../../components/Screen';
 import { colors } from '../../constants/theme';
 import { listMyActivities, statusOf } from '../../lib/activities';
-import { isModerator } from '../../lib/moderation';
 import { getProfile, type Profile } from '../../lib/profile';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
@@ -17,7 +17,6 @@ export default function ProfileScreen() {
   const userId = useSession().session?.user.id;
   const [profile, setProfile] = useState<Profile | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [moderator, setModerator] = useState(false);
   const [stats, setStats] = useState<[string, number][] | null>(null);
 
   const load = useCallback(async () => {
@@ -34,7 +33,6 @@ export default function ProfileScreen() {
   useFocusEffect(
     useCallback(() => {
       load();
-      isModerator().then(setModerator);
       if (!userId) return;
       // Real counts only; they are simply left off if loading fails.
       Promise.all([listMyActivities(userId, 'joined'), listMyActivities(userId, 'hosted')])
@@ -88,25 +86,15 @@ export default function ProfileScreen() {
             </View>
           )}
           <Button title="My activity" onPress={openActivity} />
-          {moderator && (
-            <Button
-              variant="secondary"
-              title="Review reports"
-              onPress={() => router.push('/moderation')}
-            />
-          )}
-          <Button variant="link" title="Edit profile" onPress={() => router.push('/edit-profile')} />
-          <Button variant="link" title="Blocked people" onPress={() => router.push('/blocked')} />
-          <Button
-            variant="link"
-            title="Change password"
-            onPress={() => router.push('/change-password')}
-          />
+          <Button variant="secondary" title="Settings" onPress={() => router.push('/settings')} />
         </>
       ) : (
         !error && <ActivityIndicator size="large" />
       )}
-      <Button variant="link" title="Sign out" onPress={() => supabase.auth.signOut()} />
+      {/* Reachable even if the profile fails to load. */}
+      {!profile && (
+        <Button variant="link" title="Sign out" onPress={() => supabase.auth.signOut()} />
+      )}
     </Screen>
   );
 }

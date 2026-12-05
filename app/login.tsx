@@ -1,10 +1,12 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '../components/Text';
 
 import { Button } from '../components/Button';
 import { Field, type InputRef } from '../components/Field';
 import { Message } from '../components/Message';
+import { Ollie } from '../components/Ollie';
 import { Screen } from '../components/Screen';
 import { APP_NAME } from '../constants/app';
 import { colors } from '../constants/theme';
@@ -63,8 +65,15 @@ export default function Login() {
 
   return (
     <Screen>
-      <Text style={styles.title}>{APP_NAME}</Text>
-      <Text style={styles.subtitle}>Join group runs and rides.</Text>
+      <View style={styles.hero}>
+        <Ollie pose={signingUp ? 'excited' : 'cycling'} size={128} />
+        <Text style={styles.title} accessibilityRole="header">
+          {signingUp ? `Join ${APP_NAME}` : 'Welcome back!'}
+        </Text>
+        <Text style={styles.subtitle}>
+          {signingUp ? 'Find your people and keep going further.' : "Let's get you moving together."}
+        </Text>
+      </View>
       {/* <Button title="Continue with Facebook" onPress={() => run(signInWithFacebook)} /> */}
       {signingUp && (
         <Field
@@ -121,6 +130,7 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 32, fontWeight: '700', textAlign: 'center', color: colors.text },
+  hero: { alignItems: 'center', gap: 4 },
+  title: { fontSize: 28, fontWeight: '800', textAlign: 'center', color: colors.text },
   subtitle: { fontSize: 16, textAlign: 'center', color: colors.muted },
 });

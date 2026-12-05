@@ -7,14 +7,16 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
+import { Text } from '../../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ActivityCard } from '../../components/ActivityCard';
+import { ActivityRow } from '../../components/ActivityRow';
 import { Button } from '../../components/Button';
 import { Chips } from '../../components/Chips';
+import { EmptyState } from '../../components/EmptyState';
 import { Funnel, MagnifyingGlass, MapPin } from '../../components/icons';
 import { Message } from '../../components/Message';
 import { colors, space, TOUCH } from '../../constants/theme';
@@ -226,19 +228,31 @@ export default function Feed() {
         contentContainerStyle={styles.list}
         ListEmptyComponent={
           error ? undefined : items ? (
-            <Message text="No activities match yet. Create one and invite people to join." />
+            <EmptyState
+              pose="map"
+              title="Nothing here yet"
+              text="Start one and invite people to join."
+              action={{ title: 'Create activity', onPress: () => router.push('/activity/new') }}
+            />
           ) : (
             <ActivityIndicator size="large" />
           )
         }
-        renderItem={({ item }) => (
-          <ActivityCard
-            activity={item}
-            userId={userId}
-            onChanged={load}
-            away={away(item)}
-          />
-        )}
+        // The first one is featured; the rest are compact rows.
+        renderItem={({ item, index }) =>
+          index === 0 ? (
+            <View style={styles.featured}>
+              <ActivityCard activity={item} userId={userId} onChanged={load} away={away(item)} />
+              {shown.length > 1 && (
+                <Text style={styles.section} accessibilityRole="header">
+                  {here ? 'Nearby activities' : 'More activities'}
+                </Text>
+              )}
+            </View>
+          ) : (
+            <ActivityRow activity={item} userId={userId} onChanged={load} away={away(item)} />
+          )
+        }
       />
     </View>
   );
@@ -253,6 +267,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
   },
+  featured: { gap: space.md },
+  section: { fontSize: 18, fontWeight: '800', color: colors.text },
   city: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   cityText: { fontSize: 13, fontWeight: '700', color: colors.text },
   search: {

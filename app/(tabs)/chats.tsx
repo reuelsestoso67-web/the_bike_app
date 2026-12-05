@@ -1,9 +1,11 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../../components/Text';
 
 import { Button } from '../../components/Button';
 import { Barbell, Bicycle, PersonSimpleRun } from '../../components/icons';
+import { EmptyState } from '../../components/EmptyState';
 import { Message } from '../../components/Message';
 import { colors, space } from '../../constants/theme';
 import { type Activity, formatWhen, listMyActivities } from '../../lib/activities';
@@ -67,7 +69,11 @@ export default function Chats() {
       contentContainerStyle={styles.list}
       ListEmptyComponent={
         error ? undefined : items ? (
-          <Message text="Join or create an activity to start chatting." />
+          <EmptyState
+            pose="hi"
+            title="No chats yet"
+            text="Join or create an activity to chat with the group."
+          />
         ) : (
           <ActivityIndicator size="large" />
         )

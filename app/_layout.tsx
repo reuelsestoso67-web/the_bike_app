@@ -1,19 +1,35 @@
+import { Nunito_400Regular } from '@expo-google-fonts/nunito/400Regular';
+import { Nunito_600SemiBold } from '@expo-google-fonts/nunito/600SemiBold';
+import { Nunito_700Bold } from '@expo-google-fonts/nunito/700Bold';
+import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold';
+import { Poppins_600SemiBold } from '@expo-google-fonts/poppins/600SemiBold';
+import { Poppins_700Bold } from '@expo-google-fonts/poppins/700Bold';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { APP_NAME } from '../constants/app';
-import { colors } from '../constants/theme';
+import { colors, fonts } from '../constants/theme';
 import { SessionProvider, useSession } from '../lib/session';
 
 function RootNavigator() {
   const { session, loading } = useSession();
+  // A font that fails to load falls back to the system font rather than blocking.
+  const [fontsLoaded, fontError] = useFonts({
+    Nunito_400Regular,
+    Nunito_600SemiBold,
+    Nunito_700Bold,
+    Nunito_800ExtraBold,
+    Poppins_600SemiBold,
+    Poppins_700Bold,
+  });
 
-  if (loading) {
+  if (loading || (!fontsLoaded && !fontError)) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center' }}>
-        <ActivityIndicator size="large" />
+      <View style={{ flex: 1, justifyContent: 'center', backgroundColor: colors.background }}>
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
@@ -23,6 +39,7 @@ function RootNavigator() {
       screenOptions={{
         headerStyle: { backgroundColor: colors.background },
         headerTintColor: colors.text,
+        headerTitleStyle: { fontFamily: fonts.headingSemi },
         contentStyle: { backgroundColor: colors.background },
       }}>
       <Stack.Protected guard={!!session}>
@@ -32,6 +49,7 @@ function RootNavigator() {
         <Stack.Screen name="chat/[id]" options={{ title: 'Group chat' }} />
         <Stack.Screen name="track/[id]" options={{ headerShown: false, title: 'Live map' }} />
         <Stack.Screen name="moderation" options={{ title: 'Reports' }} />
+        <Stack.Screen name="settings" options={{ title: 'Settings' }} />
         <Stack.Screen name="blocked" options={{ title: 'Blocked people' }} />
         <Stack.Screen name="my-activity" options={{ title: 'My activity' }} />
         <Stack.Screen name="edit-profile" options={{ title: 'Edit profile' }} />

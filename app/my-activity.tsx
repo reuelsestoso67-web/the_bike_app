@@ -3,9 +3,10 @@ import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ActivityCard } from '../components/ActivityCard';
+import { ActivityRow } from '../components/ActivityRow';
 import { Button } from '../components/Button';
 import { Chips } from '../components/Chips';
+import { EmptyState } from '../components/EmptyState';
 import { Message } from '../components/Message';
 import { colors, space } from '../constants/theme';
 import { type Activity, listMyActivities } from '../lib/activities';
@@ -69,12 +70,15 @@ export default function MyActivity() {
       }
       ListEmptyComponent={
         error ? undefined : items ? (
-          <Message text={tab === 'hosted' ? 'You have not posted yet.' : 'You have not joined yet.'} />
+          <EmptyState
+            pose={tab === 'hosted' ? 'thinking' : 'takeBreak'}
+            title={tab === 'hosted' ? 'You have not posted yet' : 'You have not joined yet'}
+          />
         ) : (
           <ActivityIndicator size="large" />
         )
       }
-      renderItem={({ item }) => <ActivityCard activity={item} userId={userId} onChanged={load} />}
+      renderItem={({ item }) => <ActivityRow activity={item} userId={userId} onChanged={load} />}
     />
   );
 }

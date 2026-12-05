@@ -5,7 +5,8 @@
 > Update the "Progress" and "Decisions" sections at the end of every session.
 
 ## App
-- Name: [App] (placeholder — use APP_NAME constant, never hardcode a name)
+- Name: Otter Lane (temporary, Ron 2026-12-05). Use APP_NAME, never hardcode it.
+- Mascot: Ollie the Otter. Tagline: "Move together. Go further."
 - What: social workout app for runners and cyclists. Users host or join group
   workouts (runs/rides). Goal: meet people, stay motivated, build community.
 - Audience: Filipino runners & cyclists, launching in Bacolod City first.
@@ -58,6 +59,8 @@
   need the same. Check on a real phone with the keyboard open.
 - Reuse Field, Button, Message and constants/theme: visible labels, 48px touch
   targets, loading states, errors near the action.
+- Import Text from components/Text, not react-native: it applies Nunito (body)
+  and Poppins (big bold headings). Text inputs set fontFamily: fonts.regular.
 
 ## Progress (roadmap replaced 2026-12-05 by Ron's social fitness brief)
 - [x] Phase 1: setup, Supabase, email login (Facebook off), profile, password reset
@@ -181,3 +184,16 @@
 - Not built from that board (needs real features first): photos, groups,
   communities, friends, notifications, unread counts, streaks, achievements,
   elevation, visibility, invites, "Move Together" name and logo.
+- 2026-12-05: Activities show a bundled Unsplash photo by type (assets/defaults,
+  CREDITS.md). Replace with our own before a store launch. No photo upload yet.
+- 2026-12-05: Ron's third board ("better UIUX") is the UI target. Done: featured
+  card + compact rows on Home, Explore map and list, chat avatars, Settings screen,
+  About section. Still needs features first: friends, groups, notifications,
+  achievements, Google sign-in, mascot, profile photos.
+- 2026-12-05: Brand (Ron): name Otter Lane (temporary; app.json name too, slug and
+  scheme unchanged), mascot Ollie the Otter, fonts Nunito + Poppins via
+  @expo-google-fonts (loaded in app/_layout). Supersedes "no mascot" and "name and
+  logo not adopted" above. Ollie poses are cut from Ron's sheet into assets/ollie
+  (components/Ollie); used on welcome, login, empty lists and the join cheer.
+  components/Logo is a drawn stand-in mark: replace with the real logo file, and
+  make the app icon and splash from it, before a store build.

@@ -1,4 +1,4 @@
-import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useFocusEffect, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
@@ -7,10 +7,10 @@ import {
   FlatList,
   Pressable,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from 'react-native';
+import { Text } from '../../components/Text';
 import { useKeyboardState } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -18,8 +18,9 @@ import { Button } from '../../components/Button';
 import { PaperPlaneRight } from '../../components/icons';
 import { KeyboardSpace } from '../../components/KeyboardSpace';
 import { Message } from '../../components/Message';
+import { PeopleStack } from '../../components/PeopleStack';
 import { ReportSheet } from '../../components/ReportSheet';
-import { colors, space, TOUCH } from '../../constants/theme';
+import { colors, fonts, space, TOUCH } from '../../constants/theme';
 import { getActivity, joinedOf } from '../../lib/activities';
 import {
   type ChatMessage,
@@ -44,6 +45,7 @@ export default function Chat() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<ReportTarget | null>(null);
+  const [heading, setHeading] = useState({ title: 'Group chat', members: 0 });
 
   const load = useCallback(async () => {
     try {
@@ -52,6 +54,7 @@ export default function Chat() {
         activity.host_id === userId || joinedOf(activity).some((p) => p.user_id === userId),
       );
       setMessages(list);
+      setHeading({ title: activity.title, members: joinedOf(activity).length + 1 });
       setError(null);
     } catch {
       setError('Could not load the chat. Check your connection.');
@@ -112,6 +115,20 @@ export default function Chat() {
 
   return (
     <KeyboardSpace>
+      <Stack.Screen
+        options={{
+          headerTitle: () => (
+            <View>
+              <Text style={styles.headerTitle} numberOfLines={1}>
+                {heading.title}
+              </Text>
+              {heading.members > 0 && (
+                <Text style={styles.time2}>{heading.members} members</Text>
+              )}
+            </View>
+          ),
+        }}
+      />
       {!live && member && <Text style={styles.notice}>Reconnecting to live updates…</Text>}
       {!messages ? (
         <View style={styles.center}>
@@ -138,20 +155,24 @@ export default function Chat() {
           keyboardShouldPersistTaps="handled"
           renderItem={({ item }) => {
             const mine = item.user_id === userId;
+            const name = item.author?.full_name || 'Member';
             return (
-              <Pressable
-                onLongPress={() => actions(item)}
-                accessibilityHint="Hold for options"
-                style={[styles.bubble, mine && styles.mine]}>
-                {!mine && <Text style={styles.author}>{item.author?.full_name || 'Member'}</Text>}
-                <Text style={[styles.body, mine && styles.mineText]}>{item.body}</Text>
-                <Text style={[styles.time, mine && styles.mineText]}>
-                  {new Date(item.created_at).toLocaleTimeString('en-PH', {
-                    hour: 'numeric',
-                    minute: '2-digit',
-                  })}
-                </Text>
-              </Pressable>
+              <View style={[styles.messageRow, mine && styles.mineRow]}>
+                {!mine && <PeopleStack names={[name]} />}
+                <Pressable
+                  onLongPress={() => actions(item)}
+                  accessibilityHint="Hold for options"
+                  style={[styles.bubble, mine && styles.mine]}>
+                  {!mine && <Text style={styles.author}>{name}</Text>}
+                  <Text style={styles.body}>{item.body}</Text>
+                  <Text style={styles.time}>
+                    {new Date(item.created_at).toLocaleTimeString('en-PH', {
+                      hour: 'numeric',
+                      minute: '2-digit',
+                    })}
+                  </Text>
+                </Pressable>
+              </View>
             );
           }}
         />
@@ -196,28 +217,30 @@ const styles = StyleSheet.create({
   notice: { textAlign: 'center', color: colors.muted, padding: 4 },
   list: { padding: space.md, gap: space.sm },
   bubble: {
-    alignSelf: 'flex-start',
-    maxWidth: '85%',
+    flexShrink: 1,
     padding: 10,
     borderRadius: 14,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.card,
   },
-  mine: { alignSelf: 'flex-end', backgroundColor: colors.primary },
-  mineText: { color: colors.onPrimary },
+  messageRow: { flexDirection: 'row', gap: 8, maxWidth: '88%', alignSelf: 'flex-start' },
+  mineRow: { alignSelf: 'flex-end' },
+  mine: { backgroundColor: colors.primarySoft },
   author: { fontSize: 13, fontWeight: '700', color: colors.text },
   body: { fontSize: 16, lineHeight: 22, color: colors.text },
   time: { fontSize: 11, color: colors.muted, alignSelf: 'flex-end' },
+  headerTitle: { fontSize: 17, fontWeight: '800', color: colors.text, maxWidth: 240 },
+  time2: { fontSize: 12, color: colors.muted },
   hint: { fontSize: 12, color: colors.muted, textAlign: 'center' },
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm, padding: space.sm },
   input: {
     flex: 1,
     minHeight: TOUCH,
     maxHeight: 120,
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: colors.surface,
     borderRadius: TOUCH / 2,
     paddingHorizontal: space.md,
     fontSize: 16,
+    fontFamily: fonts.regular,
     color: colors.text,
   },
   send: {

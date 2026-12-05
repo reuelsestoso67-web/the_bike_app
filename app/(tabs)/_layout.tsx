@@ -3,7 +3,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { StyleSheet, View } from 'react-native';
 
 import { ChatCircle, House, MagnifyingGlass, Plus, UserCircle } from '../../components/icons';
-import { colors } from '../../constants/theme';
+import { colors, fonts } from '../../constants/theme';
 
 // Footer navigation. The tab bar pads itself above the phone's system buttons.
 export default function TabsLayout() {
@@ -16,6 +16,8 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.line },
         headerStyle: { backgroundColor: colors.background },
         headerTintColor: colors.text,
+        headerTitleStyle: { fontFamily: fonts.heading, fontSize: 22 },
+        tabBarLabelStyle: { fontFamily: fonts.bold, fontSize: 11 },
         sceneStyle: { backgroundColor: colors.background },
       }}>
       <Tabs.Screen

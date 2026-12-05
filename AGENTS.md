@@ -181,3 +181,9 @@
 - Not built from that board (needs real features first): photos, groups,
   communities, friends, notifications, unread counts, streaks, achievements,
   elevation, visibility, invites, "Move Together" name and logo.
+- 2026-12-05: Activities show a bundled Unsplash photo by type (assets/defaults,
+  CREDITS.md). Replace with our own before a store launch. No photo upload yet.
+- 2026-12-05: Ron's third board ("better UIUX") is the UI target. Done: featured
+  card + compact rows on Home, Explore map and list, chat avatars, Settings screen,
+  About section. Still needs features first: friends, groups, notifications,
+  achievements, Google sign-in, mascot, profile photos.

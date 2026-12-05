@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from './Text';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { colors, radius, space } from '../constants/theme';
 import { type Activity, joinActivity, joinedOf, leaveActivity, statusOf } from '../lib/activities';
 import { Button } from './Button';
 import { Message } from './Message';
+import { Ollie } from './Ollie';
 
 type Props = {
   activity: Activity;
@@ -62,8 +64,11 @@ export function JoinButton({ activity: a, userId, onChanged, allowLeave, joinLab
               style={styles.cheer}
               entering={ZoomIn.springify().damping(12)}
               accessibilityLiveRegion="polite">
-              <Text style={styles.cheerTitle}>Awesome! You&apos;re in</Text>
-              <Text style={styles.cheerText}>See you at the start.</Text>
+              <Ollie pose="celebrating" size={72} />
+              <View style={styles.cheerWords}>
+                <Text style={styles.cheerTitle}>Awesome! You&apos;re in</Text>
+                <Text style={styles.cheerText}>See you at the start.</Text>
+              </View>
             </Animated.View>
           ) : (
             <Message text="You're in" />
@@ -84,11 +89,14 @@ export function JoinButton({ activity: a, userId, onChanged, allowLeave, joinLab
 
 const styles = StyleSheet.create({
   cheer: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: space.md,
     padding: space.md,
     borderRadius: radius.card,
     backgroundColor: colors.socialSoft,
   },
+  cheerWords: { flex: 1 },
   cheerTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },
   cheerText: { color: colors.text, fontSize: 14 },
 });

@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from './Text';
 
 import { colors, radius } from '../constants/theme';
 import { type ActivityType, TYPE_LABEL } from '../lib/activities';

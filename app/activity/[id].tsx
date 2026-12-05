@@ -1,6 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ActivityBanner } from '../../components/ActivityBanner';
@@ -188,7 +189,12 @@ export default function ActivityDetail() {
               <CaretRight size={18} color={colors.muted} />
             </Pressable>
           )}
-          <Text style={styles.muted}>Ends {formatWhen(activity.end_at)}</Text>
+          <Text style={styles.heading} accessibilityRole="header">
+            About this activity
+          </Text>
+          <Text style={styles.muted}>
+            {formatWhen(activity.start_at)} to {formatWhen(activity.end_at)}
+          </Text>
           {route.length > 0 ? (
             <>
               <RouteMap style={styles.map} route={route} />
@@ -198,7 +204,7 @@ export default function ActivityDetail() {
                 </Text>
               )}
               <Button
-                variant="link"
+                variant="secondary"
                 title="Directions to start"
                 onPress={() =>
                   Linking.openURL(
